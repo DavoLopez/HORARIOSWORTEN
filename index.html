@@ -71,16 +71,14 @@
                     </label>
                     <div class="relative">
                         <select id="employee-select" onchange="handleEmployeeChange()" class="appearance-none bg-white text-worten-red text-xs sm:text-sm font-extrabold pl-3 pr-7 py-1 rounded-full focus:outline-none cursor-pointer shadow-xs">
-                            <!-- Se rellena dinámicamente con los perfiles -->
+                            <option value="david" class="text-gray-900 bg-white font-semibold" selected>David</option>
+                            <option value="alba" class="text-gray-900 bg-white font-semibold">Alba</option>
+                            <option value="genesis" class="text-gray-900 bg-white font-semibold">Génesis</option>
                         </select>
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-worten-red absolute right-2.5 top-1.5 pointer-events-none"></i>
                     </div>
                 </div>
 
-                <a id="header-drive-btn" href="https://drive.google.com/drive/folders/1JZauL3vAtiZF8b1CdhA936gIvjS9KSc5" target="_blank" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full transition flex items-center gap-2 backdrop-blur-sm border border-white/20">
-                    <i data-lucide="folder-open" class="w-4 h-4"></i>
-                    <span class="hidden md:inline" id="header-drive-label">Carpeta Drive</span>
-                </a>
                 <button onclick="openDriveConfigModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium p-2 rounded-full transition flex items-center justify-center backdrop-blur-sm" title="Gestionar Compañeros y Carpetas Drive">
                     <i data-lucide="users" class="w-4 h-4"></i>
                 </button>
@@ -133,10 +131,6 @@
                     <i data-lucide="calendar-search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-2.5"></i>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <a id="search-drive-direct-link" href="https://drive.google.com/drive/folders/1JZauL3vAtiZF8b1CdhA936gIvjS9KSc5" target="_blank" class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-worten-light text-worten-red border border-red-200 hover:bg-red-100 transition flex items-center gap-1.5">
-                        <i data-lucide="folder-search" class="w-3.5 h-3.5"></i>
-                        <span id="search-drive-label">Abrir Drive de David</span>
-                    </a>
                     <div id="mode-indicator" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         Modo: Creación de Nuevo Horario
@@ -377,6 +371,14 @@
                     <i data-lucide="users" class="w-5 h-5 text-worten-red"></i>
                     Perfiles y Carpetas de Google Drive
                 </h3>
+    <!-- Modal de Configuración de Perfiles de Usuario -->
+    <div id="drive-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-worten-red"></i>
+                    Perfiles de Usuario
+                </h3>
                 <button onclick="closeDriveConfigModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-full">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
@@ -384,7 +386,7 @@
             
             <div class="py-4 space-y-4 text-sm text-gray-600 overflow-y-auto flex-grow">
                 <p>
-                    Cada compañero tiene su propio espacio de búsqueda y enlace directo a su subcarpeta dentro de Google Drive.
+                    Cada compañero tiene su propio perfil para clasificar y exportar sus horarios semanales con su nombre.
                 </p>
 
                 <!-- Lista de perfiles actuales -->
@@ -397,25 +399,17 @@
                 
                 <!-- Formulario para añadir / editar compañero -->
                 <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
-                    <p class="text-xs font-extrabold text-gray-800 uppercase">Añadir o Actualizar Compañero/a</p>
+                    <p class="text-xs font-extrabold text-gray-800 uppercase">Añadir Nuevo Compañero/a</p>
                     <div>
                         <label class="block text-[11px] font-bold text-gray-600 mb-1">Nombre del Compañero/a</label>
                         <input type="text" id="new-profile-name" placeholder="Ej. Laura, Carlos, Ana..." class="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-worten-red">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-600 mb-1">URL de su Subcarpeta en Google Drive</label>
-                        <input type="url" id="new-profile-url" placeholder="https://drive.google.com/drive/folders/..." class="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-worten-red">
                     </div>
                     <button onclick="addOrUpdateProfile()" class="w-full bg-worten-red hover:bg-worten-darkred text-white font-bold text-xs py-2.5 rounded-full transition">
                         Guardar Compañero/a
                     </button>
                 </div>
 
-                <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
-                    <a id="open-drive-link" href="https://drive.google.com/drive/folders/1JZauL3vAtiZF8b1CdhA936gIvjS9KSc5" target="_blank" class="text-worten-red hover:underline font-bold text-xs flex items-center gap-1.5">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        Abrir carpeta de Drive del perfil activo
-                    </a>
+                <div class="pt-2 border-t border-gray-100 flex items-center justify-end">
                     <button onclick="closeDriveConfigModal()" class="px-4 py-2 rounded-full text-xs font-bold bg-gray-900 text-white hover:bg-black cursor-pointer">
                         Listo
                     </button>
@@ -425,55 +419,59 @@
     </div>
 
     <!-- Contenedor fuera de pantalla (renderizable por html2canvas para evitar PDF en blanco) -->
-    <div id="pdf-export-wrapper" style="position: fixed; left: -10000px; top: 0; width: 720px; background: #FFFFFF; z-index: -1;">
-        <div id="pdf-template" style="padding: 28px 32px; background-color: #FFFFFF; color: #111827; font-family: 'Inter', Arial, sans-serif; width: 720px; box-sizing: border-box;">
-            <!-- Cabecera Corporativa Worten -->
-            <div style="background-color: #E30613; color: #FFFFFF; padding: 24px 28px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
+    <div style="position: fixed; left: -10000px; top: 0; width: 720px; z-index: -1; pointer-events: none;">
+        <div id="pdf-template" style="width: 720px; background: #FFFFFF; font-family: 'Inter', Arial, sans-serif; color: #1F2937; padding: 36px 40px; box-sizing: border-box;">
+            <!-- Cabecera Corporativa -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #E30613; padding-bottom: 18px; margin-bottom: 24px;">
                 <div>
-                    <div style="background-color: #FFFFFF; color: #E30613; font-weight: 900; font-size: 20px; padding: 4px 12px; border-radius: 8px; display: inline-block; letter-spacing: -0.5px;">
+                    <div style="background-color: #E30613; color: #FFFFFF; font-weight: 800; font-size: 26px; padding: 5px 16px; border-radius: 10px; display: inline-block; letter-spacing: -0.5px;">
                         worten
                     </div>
-                    <h1 style="font-size: 20px; font-weight: 800; margin: 12px 0 4px 0; letter-spacing: 0.5px;">HORARIOS DE TRABAJO</h1>
-                    <p style="font-size: 14px; margin: 0; font-weight: 600;">
-                        USUARIO: <span id="pdf-employee-name" style="font-weight: 900; text-transform: uppercase;">DAVID</span>
+                    <h1 style="margin: 12px 0 4px 0; font-size: 20px; font-weight: 800; color: #111827; text-transform: uppercase; letter-spacing: 0.5px;">
+                        HORARIOS DE TRABAJO
+                    </h1>
+                    <p id="pdf-period" style="margin: 0; font-size: 13px; color: #4B5563; font-weight: 600;">
+                        Semana
                     </p>
                 </div>
-                <div style="text-align: right;">
-                    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 4px 0; opacity: 0.9;">Período Semanal</p>
-                    <p id="pdf-period" style="font-size: 14px; font-weight: 700; margin: 0;">Del 30 de Noviembre al 6 de Diciembre de 2026</p>
+                <div style="text-align: right; background-color: #FFF1F2; border: 1.5px solid #FECDD3; padding: 12px 18px; border-radius: 14px;">
+                    <div style="font-size: 10px; text-transform: uppercase; color: #E30613; font-weight: 800; letter-spacing: 0.8px;">
+                        USUARIO
+                    </div>
+                    <div id="pdf-employee-name" style="font-size: 20px; font-weight: 800; color: #111827; margin-top: 2px;">
+                        DAVID
+                    </div>
                 </div>
             </div>
 
-            <!-- Tabla de 4 Columnas solicitadas -->
-            <div style="margin-top: 24px; border: 1px solid #D1D5DB; border-radius: 12px; overflow: hidden;">
-                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
-                    <thead>
-                        <tr style="background-color: #F3F4F6; border-bottom: 2px solid #E30613; color: #111827;">
-                            <th style="padding: 13px 16px; font-weight: 800; width: 20%;">DÍA DE LA SEMANA</th>
-                            <th style="padding: 13px 16px; font-weight: 800; width: 22%;">TIPO DE JORNADA</th>
-                            <th style="padding: 13px 16px; font-weight: 800; width: 38%;">HORARIO DEL DÍA</th>
-                            <th style="padding: 13px 16px; font-weight: 800; width: 20%; text-align: right;">HORAS DEL DÍA</th>
-                        </tr>
-                    </thead>
-                    <tbody id="pdf-table-body">
-                        <!-- Filas generadas dinámicamente -->
-                    </tbody>
-                    <tfoot>
-                        <tr style="background-color: #FFF1F2; border-top: 2px solid #E30613;">
-                            <td colspan="3" style="padding: 15px 16px; font-weight: 800; color: #111827; text-transform: uppercase; font-size: 13px;">
-                                Cómputo Total de las Horas de la Semana
-                            </td>
-                            <td id="pdf-footer-total" style="padding: 15px 16px; font-weight: 900; font-size: 16px; text-align: right; color: #E30613;">
-                                0h 00m
-                            </td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
+            <!-- Tabla de 4 Columnas -->
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px; border: 1px solid #E5E7EB;">
+                <thead>
+                    <tr style="background-color: #E30613; color: #FFFFFF; text-align: left;">
+                        <th style="padding: 13px 16px; font-weight: 700; width: 20%;">DÍA DE LA SEMANA</th>
+                        <th style="padding: 13px 16px; font-weight: 700; width: 22%;">TIPO DE JORNADA</th>
+                        <th style="padding: 13px 16px; font-weight: 700; width: 40%;">HORARIO</th>
+                        <th style="padding: 13px 16px; font-weight: 700; text-align: right; width: 18%;">HORAS DEL DÍA</th>
+                    </tr>
+                </thead>
+                <tbody id="pdf-table-body">
+                    <!-- Filas generadas dinámicamente -->
+                </tbody>
+                <tfoot>
+                    <tr style="background-color: #111827; color: #FFFFFF;">
+                        <td colspan="3" style="padding: 15px 16px; font-weight: 800; font-size: 14px; text-transform: uppercase;">
+                            Cómputo Total de las Horas de la Semana
+                        </td>
+                        <td id="pdf-footer-total" style="padding: 15px 16px; font-weight: 800; font-size: 16px; text-align: right; color: #FF4D58;">
+                            0h 00m
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
 
-            <!-- Pie de página PDF -->
-            <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 10px;">
-                <span>Portal de Gestión de Horarios • Worten</span>
+            <!-- Pie de página -->
+            <div style="border-top: 1px solid #E5E7EB; padding-top: 12px; display: flex; justify-content: space-between; font-size: 11px; color: #6B7280;">
+                <span>Portal de Gestión de Horarios — Worten</span>
                 <span id="pdf-generated-date"></span>
             </div>
         </div>
@@ -481,30 +479,17 @@
 
     <!-- Lógica de la Aplicación -->
     <script>
-        // Renderizado seguro de iconos Lucide
         function renderIcons() {
-            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
                 lucide.createIcons();
             }
         }
 
-        // Perfiles predeterminados del equipo (Puedes añadir más desde la web o editar esta lista)
+        // Perfiles predeterminados del equipo (Sin enlaces privados expuestos en el código público)
         const DEFAULT_PROFILES = [
-            {
-                id: 'david',
-                name: 'David',
-                driveUrl: 'https://drive.google.com/drive/folders/1JZauL3vAtiZF8b1CdhA936gIvjS9KSc5'
-            },
-            {
-                id: 'alba',
-                name: 'Alba',
-                driveUrl: 'https://drive.google.com/drive/folders/1uHNlNjo3aKIcSAVTOjUUvZvQwa1MYUIz'
-            },
-            {
-                id: 'genesis',
-                name: 'Génesis',
-                driveUrl: 'https://drive.google.com/drive/folders/1NjEzUYBm6ReV14hybTvXpp5bs0Dil1ZN'
-            }
+            { id: 'david', name: 'David' },
+            { id: 'alba', name: 'Alba' },
+            { id: 'genesis', name: 'Génesis' }
         ];
 
         let profiles = [];
@@ -515,17 +500,12 @@
         }
 
         function loadProfiles() {
-            const OLD_ROOT_URL = 'https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ';
             const stored = localStorage.getItem('worten_team_profiles');
             if (stored) {
                 profiles = JSON.parse(stored);
-                // Asegurar que David, Alba y Génesis existan y actualicen su enlace si tenían el antiguo
                 DEFAULT_PROFILES.forEach(def => {
-                    const existing = profiles.find(p => p.id === def.id);
-                    if (!existing) {
+                    if (!profiles.some(p => p.id === def.id)) {
                         profiles.push(def);
-                    } else if (!existing.driveUrl || existing.driveUrl === OLD_ROOT_URL) {
-                        existing.driveUrl = def.driveUrl;
                     }
                 });
                 profiles = profiles.filter(p => p.id !== 'principal');
@@ -545,23 +525,21 @@
 
         function renderEmployeeSelector() {
             const select = document.getElementById('employee-select');
-            select.innerHTML = '';
-            profiles.forEach(p => {
-                const opt = document.createElement('option');
-                opt.value = p.id;
-                opt.textContent = p.name;
-                opt.className = 'text-gray-900 bg-white font-semibold';
-                if (p.id === activeProfileId) opt.selected = true;
-                select.appendChild(opt);
-            });
+            if (select && profiles.length > 0) {
+                select.innerHTML = '';
+                profiles.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.name;
+                    opt.className = 'text-gray-900 bg-white font-semibold';
+                    if (p.id === activeProfileId) opt.selected = true;
+                    select.appendChild(opt);
+                });
+            }
 
             const current = getActiveProfile();
-            document.getElementById('active-employee-badge').textContent = current.name;
-            document.getElementById('header-drive-btn').href = current.driveUrl;
-            document.getElementById('header-drive-label').textContent = `Drive (${current.name.split(' ')[0]})`;
-            document.getElementById('open-drive-link').href = current.driveUrl;
-            document.getElementById('search-drive-direct-link').href = current.driveUrl;
-            document.getElementById('search-drive-label').textContent = `Abrir Drive de ${current.name}`;
+            const badgeEl = document.getElementById('active-employee-badge');
+            if (badgeEl) badgeEl.textContent = current.name;
         }
 
         function handleEmployeeChange() {
@@ -570,7 +548,7 @@
             renderEmployeeSelector();
             resetForm(true);
             refreshSavedWeeksDropdown();
-            showToast(`Usuario activo: ${getActiveProfile().name} — Carpeta Drive vinculada.`);
+            showToast(`Usuario activo: ${getActiveProfile().name}`);
         }
 
         // Orden estándar de los días para mantener el cuadrante ordenado automáticamente
@@ -1269,11 +1247,9 @@
             if (!silent) showToast('Formulario listo para una nueva semana.');
         }
 
-        // Gestión del Modal de Perfiles y Carpetas de Google Drive
+        // Gestión del Modal de Perfiles de Usuario
         function openDriveConfigModal() {
             renderProfilesListInModal();
-            const current = getActiveProfile();
-            document.getElementById('open-drive-link').href = current.driveUrl;
             const modal = document.getElementById('drive-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1294,12 +1270,8 @@
                     <div class="p-3 rounded-2xl border ${isSelected ? 'border-worten-red bg-worten-light/50' : 'border-gray-200 bg-white'} flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <p class="font-bold text-gray-900 text-xs truncate">${p.name}</p>
-                            <p class="text-[11px] text-gray-500 truncate">${p.driveUrl}</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <a href="${p.driveUrl}" target="_blank" class="p-1.5 text-worten-red hover:bg-red-100 rounded-full" title="Abrir su carpeta Drive">
-                                <i data-lucide="external-link" class="w-4 h-4"></i>
-                            </a>
                             ${profiles.length > 1 ? `
                                 <button onclick="deleteProfile('${p.id}')" class="p-1.5 text-gray-400 hover:text-red-600 rounded-full" title="Eliminar perfil">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1314,10 +1286,9 @@
 
         function addOrUpdateProfile() {
             const name = document.getElementById('new-profile-name').value.trim();
-            const url = document.getElementById('new-profile-url').value.trim();
 
-            if (!name || !url) {
-                showToast('Introduce el nombre del compañero/a y el enlace de su carpeta Drive.', 'error');
+            if (!name) {
+                showToast('Introduce el nombre del compañero/a.', 'error');
                 return;
             }
 
@@ -1326,9 +1297,8 @@
 
             if (existingIdx !== -1) {
                 profiles[existingIdx].name = name;
-                profiles[existingIdx].driveUrl = url;
             } else {
-                profiles.push({ id, name, driveUrl: url });
+                profiles.push({ id, name });
             }
 
             localStorage.setItem('worten_team_profiles', JSON.stringify(profiles));
@@ -1336,7 +1306,6 @@
             localStorage.setItem('worten_active_profile', activeProfileId);
 
             document.getElementById('new-profile-name').value = '';
-            document.getElementById('new-profile-url').value = '';
 
             renderEmployeeSelector();
             renderProfilesListInModal();
