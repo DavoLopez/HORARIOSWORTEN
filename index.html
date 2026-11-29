@@ -499,13 +499,15 @@
         // Lista dinámica de días ingresados por el usuario
         let registeredDays = [];
 
-        // Generar opciones de horas en punto (de 06:00 a 23:00 sin minutos intermedios)
+        // Generar opciones de horas cada 30 minutos (de 06:00 a 23:30)
         function generateTimeOptions(defaultVal = "09:00") {
             let options = '';
             for (let h = 6; h <= 23; h++) {
-                const timeStr = `${String(h).padStart(2, '0')}:00`;
-                const selected = timeStr === defaultVal ? 'selected' : '';
-                options += `<option value="${timeStr}" ${selected}>${timeStr}</option>`;
+                for (let m of ['00', '30']) {
+                    const timeStr = `${String(h).padStart(2, '0')}:${m}`;
+                    const selected = timeStr === defaultVal ? 'selected' : '';
+                    options += `<option value="${timeStr}" ${selected}>${timeStr}</option>`;
+                }
             }
             return options;
         }
