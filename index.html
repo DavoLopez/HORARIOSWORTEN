@@ -425,8 +425,8 @@
     </div>
 
     <!-- Contenedor fuera de pantalla (renderizable por html2canvas para evitar PDF en blanco) -->
-    <div id="pdf-export-wrapper" style="position: fixed; left: -10000px; top: 0; width: 794px; background: #FFFFFF; z-index: -1;">
-        <div id="pdf-template" style="padding: 36px; background-color: #FFFFFF; color: #111827; font-family: 'Inter', Arial, sans-serif; width: 794px; box-sizing: border-box;">
+    <div id="pdf-export-wrapper" style="position: fixed; left: -10000px; top: 0; width: 720px; background: #FFFFFF; z-index: -1;">
+        <div id="pdf-template" style="padding: 28px 32px; background-color: #FFFFFF; color: #111827; font-family: 'Inter', Arial, sans-serif; width: 720px; box-sizing: border-box;">
             <!-- Cabecera Corporativa Worten -->
             <div style="background-color: #E30613; color: #FFFFFF; padding: 24px 28px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
@@ -1099,13 +1099,15 @@
             const element = document.getElementById('pdf-template');
             const pdfFileName = buildStandardFileName(data, 'pdf');
             const opt = {
-                margin: [0.35, 0.35, 0.35, 0.35],
+                margin: [0.4, 0.45, 0.4, 0.45],
                 filename: pdfFileName,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: {
                     scale: 2,
                     useCORS: true,
                     backgroundColor: '#FFFFFF',
+                    width: 720,
+                    windowWidth: 720,
                     scrollX: 0,
                     scrollY: 0
                 },
