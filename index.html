@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Horarios - Worten</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (Versión UMD estable) -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <!-- html2pdf para exportación estética a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        worten: {
+                            red: '#E30613',
+                            darkred: '#B8000B',
+                            light: '#FFF1F2',
+                            gray: '#F4F5F7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F5F7;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-gray-900 text-white px-5 py-3.5 rounded-full shadow-xl flex items-center gap-3 text-sm font-medium border border-gray-700">
+            <span id="toast-icon" class="text-worten-red"></span>
+            <span id="toast-message">Acción completada</span>
+        </div>
+    </div>
+
+    <!-- Barra de Navegación Corporativa -->
+    <header class="bg-worten-red text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-worten-red font-extrabold text-xl px-3 py-1 rounded-xl tracking-tight shadow-sm">
+                    worten
+                </div>
+                <div class="h-6 w-px bg-white/30 hidden sm:block"></div>
+                <h1 class="text-sm sm:text-base font-semibold tracking-wide uppercase hidden sm:block">
+                    Portal de Gestión de Horarios
+                </h1>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a id="header-drive-btn" href="https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ" target="_blank" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full transition flex items-center gap-2 backdrop-blur-sm border border-white/20">
+                    <i data-lucide="folder-open" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Abrir Carpeta Drive</span>
+                </a>
+                <button onclick="openDriveConfigModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium p-2 rounded-full transition flex items-center justify-center backdrop-blur-sm" title="Configurar URL de Drive">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                </button>
+                <button onclick="resetForm()" class="bg-white text-worten-red hover:bg-worten-light text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Nueva Semana</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Panel Superior: Buscador de Semanas Guardadas e Importación -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-gray-100">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="search" class="w-5 h-5 text-worten-red"></i>
+                        Buscador y Archivo de Semanas
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                        Invoca una semana guardada por fecha para consultarla o modificarla, o carga un archivo .TXT de tu Drive.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Selector rápido de semanas indexadas -->
+                    <div class="relative flex-grow sm:w-72">
+                        <select id="saved-weeks-select" onchange="loadSelectedWeek()" class="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-full pl-4 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-transparent font-medium cursor-pointer">
+                            <option value="">-- Seleccionar semana guardada --</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 absolute right-3.5 top-3 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Botón para importar archivo TXT desde el dispositivo / Drive -->
+                    <label class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-semibold px-5 py-2.5 rounded-full transition flex items-center justify-center gap-2">
+                        <i data-lucide="upload" class="w-4 h-4 text-worten-red"></i>
+                        <span>Importar .TXT</span>
+                        <input type="file" id="import-txt-input" accept=".txt" class="hidden" onchange="importTxtFile(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Barra de búsqueda por texto/fecha específica -->
+            <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-center gap-3">
+                <div class="relative w-full sm:w-96">
+                    <input type="text" id="search-input" onkeyup="filterSavedWeeks()" placeholder="Buscar por fecha (ej: 30 noviembre, 2026)..." class="w-full bg-gray-50 border border-gray-200 rounded-full pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-worten-red">
+                    <i data-lucide="calendar-search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-2.5"></i>
+                </div>
+                <div id="mode-indicator" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Modo: Creación de Nuevo Horario
+                </div>
+            </div>
+        </section>
+
+        <!-- Configuración de Fechas de la Semana (Punto 1) -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-gray-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <i data-lucide="calendar-range" class="w-5 h-5 text-worten-red"></i>
+                    1. Período de la Semana
+                </h2>
+                <span id="week-summary-badge" class="text-xs font-bold text-worten-red bg-worten-light px-3 py-1 rounded-full">
+                    Define el rango de fechas
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Fecha de Inicio -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5 ml-1">
+                        Día y Mes de Inicio
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="number" id="start-day" min="1" max="31" placeholder="Día (ej. 30)" oninput="updateWeekPreview()" class="w-1/2 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-worten-red">
+                        <select id="start-month" onchange="updateWeekPreview()" class="w-1/2 bg-gray-50 border border-gray-200 rounded-2xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-worten-red">
+                            <option value="Enero">Enero</option>
+                            <option value="Febrero">Febrero</option>
+                            <option value="Marzo">Marzo</option>
+                            <option value="Abril">Abril</option>
+                            <option value="Mayo">Mayo</option>
+                            <option value="Junio">Junio</option>
+                            <option value="Julio">Julio</option>
+                            <option value="Agosto">Agosto</option>
+                            <option value="Septiembre">Septiembre</option>
+                            <option value="Octubre">Octubre</option>
+                            <option value="Noviembre" selected>Noviembre</option>
+                            <option value="Diciembre">Diciembre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Fecha Final -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5 ml-1">
+                        Día y Mes Final
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="number" id="end-day" min="1" max="31" placeholder="Día (ej. 6)" oninput="updateWeekPreview()" class="w-1/2 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-worten-red">
+                        <select id="end-month" onchange="updateWeekPreview()" class="w-1/2 bg-gray-50 border border-gray-200 rounded-2xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-worten-red">
+                            <option value="Enero">Enero</option>
+                            <option value="Febrero">Febrero</option>
+                            <option value="Marzo">Marzo</option>
+                            <option value="Abril">Abril</option>
+                            <option value="Mayo">Mayo</option>
+                            <option value="Junio">Junio</option>
+                            <option value="Julio">Julio</option>
+                            <option value="Agosto">Agosto</option>
+                            <option value="Septiembre">Septiembre</option>
+                            <option value="Octubre">Octubre</option>
+                            <option value="Noviembre">Noviembre</option>
+                            <option value="Diciembre" selected>Diciembre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Año -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5 ml-1">
+                        Año
+                    </label>
+                    <input type="number" id="week-year" value="2026" min="2024" max="2035" oninput="updateWeekPreview()" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-worten-red">
+                </div>
+            </div>
+        </section>
+
+        <!-- Planificador Día por Día y Resumen Acumulado -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Panel Izquierdo (5 cols): Registro Individual Día por Día -->
+            <section class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-gray-100">
+                <div class="mb-5">
+                    <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="calendar-plus" class="w-5 h-5 text-worten-red"></i>
+                        2. Ingresar Jornada por Día
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-0.5">
+                        Configura los datos de un día y pulsa "Ingresar Día" para añadirlo al cuadrante.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Selección del Día de la Semana -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5 ml-1">
+                            Día de la Semana
+                        </label>
+                        <select id="single-day-name" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-worten-red cursor-pointer">
+                            <option value="Lunes">Lunes</option>
+                            <option value="Martes">Martes</option>
+                            <option value="Miércoles">Miércoles</option>
+                            <option value="Jueves">Jueves</option>
+                            <option value="Viernes">Viernes</option>
+                            <option value="Sábado">Sábado</option>
+                            <option value="Domingo">Domingo</option>
+                        </select>
+                    </div>
+
+                    <!-- Selección del Tipo de Jornada -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5 ml-1">
+                            Tipo de Jornada
+                        </label>
+                        <select id="single-shift-type" onchange="handleSingleShiftTypeChange()" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-worten-red cursor-pointer">
+                            <option value="normal">Jornada Normal</option>
+                            <option value="partido">Turno Partido</option>
+                            <option value="libre">Día Libre</option>
+                        </select>
+                    </div>
+
+                    <!-- Desplegables de Horas Dinámicos -->
+                    <div id="single-time-selectors" class="pt-1">
+                        <!-- Se genera dinámicamente -->
+                    </div>
+
+                    <!-- Vista previa rápida del día antes de ingresar -->
+                    <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200/80 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-gray-500">Duración estimada del día:</span>
+                        <span id="single-day-preview-hours" class="text-sm font-extrabold text-worten-red">8h 00m</span>
+                    </div>
+
+                    <!-- Botón Principal de Ingreso -->
+                    <button onclick="addOrUpdateDayEntry()" class="w-full bg-worten-red hover:bg-worten-darkred text-white font-bold text-sm py-3.5 px-6 rounded-full transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        <span id="add-day-btn-text">Ingresar Día al Cuadrante</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Panel Derecho / Modal de Resultados Acumulados (7 cols) -->
+            <section class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-gray-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                            <i data-lucide="list-checks" class="w-5 h-5 text-worten-red"></i>
+                            3. Días Ingresados y Acumulado
+                        </h2>
+                        <p class="text-xs text-gray-500 mt-0.5">
+                            Detalle de cada día registrado y suma progresiva de horas semanales.
+                        </p>
+                    </div>
+                    
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <button onclick="openSummaryModal()" class="bg-worten-light hover:bg-red-100 text-worten-red border border-red-200 px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Ver en ventana ampliada">
+                            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                            <span>Vista Modal</span>
+                        </button>
+                        <div class="bg-gray-900 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 shadow-xs">
+                            <span>Acumulado:</span>
+                            <span id="total-hours-display" class="text-worten-red bg-white px-2.5 py-0.5 rounded-full">0h 00m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Días Registrados con Horas por Día y Acumulado Progresivo -->
+                <div id="registered-days-list" class="space-y-2.5 min-h-[260px]">
+                    <!-- Se rellena dinámicamente -->
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Panel de Acciones: Guardar/Modificar, Exportar TXT (Drive) y Exportar PDF -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-gray-100">
+            <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                <div class="text-xs sm:text-sm text-gray-500">
+                    <p class="font-semibold text-gray-800">Exportación y Respaldo en Google Drive</p>
+                    <p>Genera el archivo <span class="font-mono text-worten-red font-semibold">.txt</span> clasificado para tu carpeta de Drive o descarga el cuadrante en <span class="font-semibold text-gray-800">PDF</span>.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Botón Guardar / Sobrescribir y Exportar TXT para Drive -->
+                    <button onclick="saveAndExportTxt()" class="bg-worten-red hover:bg-worten-darkred text-white font-bold text-sm px-6 py-3.5 rounded-full transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span id="save-btn-text">Guardar y Exportar .TXT (Drive)</span>
+                    </button>
+
+                    <!-- Botón Exportar PDF Estético -->
+                    <button onclick="exportToPDF()" class="bg-gray-900 hover:bg-black text-white font-bold text-sm px-6 py-3.5 rounded-full transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4 text-worten-red"></i>
+                        <span>Exportar PDF Estético</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Ampliado de Resumen Acumulado de la Semana -->
+    <div id="summary-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-worten-red"></i>
+                        Desglose de Horas Ingresadas y Acumuladas
+                    </h3>
+                    <p id="modal-week-subtitle" class="text-xs text-gray-500 mt-0.5">Resumen semanal detallado</p>
+                </div>
+                <button onclick="closeSummaryModal()" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div id="modal-summary-content" class="py-4 overflow-y-auto space-y-2.5 flex-grow">
+                <!-- Contenido sincronizado dinámicamente -->
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-gray-500 uppercase">Total Horas Semana:</span>
+                    <span id="modal-total-badge" class="text-base font-extrabold text-white bg-worten-red px-4 py-1 rounded-full">0h 00m</span>
+                </div>
+                <button onclick="closeSummaryModal()" class="px-5 py-2 rounded-full text-xs font-bold bg-gray-900 text-white hover:bg-black">
+                    Cerrar Vista
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración de Carpeta de Google Drive -->
+    <div id="drive-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <i data-lucide="folder-sync" class="w-5 h-5 text-worten-red"></i>
+                    Carpeta de Horarios en Google Drive
+                </h3>
+                <button onclick="closeDriveConfigModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-full">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="py-4 space-y-4 text-sm text-gray-600">
+                <p>
+                    Guarda el enlace directo a tu carpeta específica de <strong>Horarios Worten</strong> en Google Drive para acceder rápidamente y subir tus archivos <code class="bg-gray-100 px-1.5 py-0.5 rounded text-worten-red font-semibold">.txt</code> exportados.
+                </p>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">URL de tu Carpeta de Google Drive</label>
+                    <input type="url" id="drive-folder-url" value="https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ" placeholder="https://drive.google.com/drive/folders/..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-worten-red">
+                </div>
+
+                <div class="bg-worten-light border border-red-100 rounded-2xl p-3.5 text-xs text-gray-700 space-y-1">
+                    <p class="font-bold text-worten-red">¿Cómo funciona el flujo con Drive?</p>
+                    <p>1. Al pulsar <strong>"Guardar y Exportar .TXT"</strong>, la web indexa la semana en tu buscador local y descarga el archivo clasificado (ej. <code class="font-mono">Horario_Worten_2026_Noviembre_30_al_6_Diciembre.txt</code>).</p>
+                    <p>2. Puedes abrir tu carpeta de Drive con un clic desde aquí y soltar el archivo, o usar el botón <strong>"Importar .TXT"</strong> cuando quieras recuperar o modificar una semana.</p>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
+                <a id="open-drive-link" href="https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ" target="_blank" class="text-xs font-bold text-worten-red hover:underline flex items-center gap-1">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    Abrir mi carpeta en Drive
+                </a>
+                <div class="flex gap-2">
+                    <button onclick="closeDriveConfigModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-gray-600 hover:bg-gray-100">Cerrar</button>
+                    <button onclick="saveDriveUrl()" class="px-5 py-2 rounded-full text-xs font-bold bg-worten-red text-white hover:bg-worten-darkred">Guardar Enlace</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plantilla Oculta para Generación de PDF Estético -->
+    <div class="hidden">
+        <div id="pdf-template" class="p-8 bg-white text-gray-900" style="width: 800px;">
+            <!-- Cabecera PDF -->
+            <div style="background-color: #E30613; color: white; padding: 24px 30px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="background: white; color: #E30613; font-weight: 900; font-size: 22px; padding: 4px 14px; border-radius: 10px; display: inline-block; letter-spacing: -0.5px;">
+                        worten
+                    </div>
+                    <h1 style="font-size: 20px; font-weight: 700; margin-top: 10px; letter-spacing: 0.5px;">CUADRANTE HORARIO SEMANAL</h1>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 12px; opacity: 0.9; text-transform: uppercase;">Período Seleccionado</p>
+                    <p id="pdf-period" style="font-size: 16px; font-weight: 700; margin-top: 2px;">30 Noviembre - 6 Diciembre 2026</p>
+                    <p id="pdf-total-hours" style="font-size: 13px; background: rgba(0,0,0,0.2); padding: 4px 12px; border-radius: 20px; display: inline-block; margin-top: 6px;">Total: 40h 00m</p>
+                </div>
+            </div>
+
+            <!-- Tabla de Horarios PDF -->
+            <div style="margin-top: 24px; border: 1px solid #E5E7EB; border-radius: 16px; overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+                    <thead>
+                        <tr style="background-color: #F9FAFB; border-bottom: 2px solid #E30613; color: #374151;">
+                            <th style="padding: 14px 16px; font-weight: 700;">DÍA / JORNADA</th>
+                            <th style="padding: 14px 16px; font-weight: 700;">TIPO DE JORNADA</th>
+                            <th style="padding: 14px 16px; font-weight: 700;">TURNO 1</th>
+                            <th style="padding: 14px 16px; font-weight: 700;">TURNO 2</th>
+                            <th style="padding: 14px 16px; font-weight: 700; text-align: right;">HORAS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdf-table-body">
+                        <!-- Filas generadas dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pie de página PDF -->
+            <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 12px;">
+                <span>Documento generado automáticamente • Control de Horarios Worten</span>
+                <span id="pdf-generated-date"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        // URL predeterminada de tu carpeta específica en Google Drive
+        const DEFAULT_DRIVE_URL = 'https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ';
+
+        // Función segura para renderizar iconos Lucide sin lanzar errores si la librería aún está cargando
+        function renderIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // Orden estándar de los días para mantener el cuadrante ordenado automáticamente
+        const DAY_ORDER = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+        // Lista dinámica de días ingresados por el usuario
+        let registeredDays = [];
+
+        // Generar opciones de horas en punto (de 06:00 a 23:00 sin minutos intermedios)
+        function generateTimeOptions(defaultVal = "09:00") {
+            let options = '';
+            for (let h = 6; h <= 23; h++) {
+                const timeStr = `${String(h).padStart(2, '0')}:00`;
+                const selected = timeStr === defaultVal ? 'selected' : '';
+                options += `<option value="${timeStr}" ${selected}>${timeStr}</option>`;
+            }
+            return options;
+        }
+
+        // Estado actual de edición (null = nueva semana, string = ID de semana cargada para modificar)
+        let currentEditingId = null;
+
+        // Actualizar los desplegables de hora en el panel único según el tipo de jornada
+        function handleSingleShiftTypeChange(presetTimes = null) {
+            const type = document.getElementById('single-shift-type').value;
+            const timeContainer = document.getElementById('single-time-selectors');
+
+            if (type === 'libre') {
+                timeContainer.innerHTML = `
+                    <div class="w-full py-3 px-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
+                        <i data-lucide="coffee" class="w-4 h-4 shrink-0"></i>
+                        <span>Descanso semanal / Día libre (0h 00m)</span>
+                    </div>
+                `;
+            } else if (type === 'normal') {
+                const start1 = presetTimes?.start1 || '09:00';
+                const end1 = presetTimes?.end1 || '17:00';
+                
+                timeContainer.innerHTML = `
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-gray-50 p-3 rounded-2xl border border-gray-200">
+                            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Hora Inicio</label>
+                            <select id="single-start1" onchange="updateSingleDayPreview()" class="w-full text-sm font-bold text-gray-900 bg-transparent focus:outline-none cursor-pointer">
+                                ${generateTimeOptions(start1)}
+                            </select>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-2xl border border-gray-200">
+                            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Hora Final</label>
+                            <select id="single-end1" onchange="updateSingleDayPreview()" class="w-full text-sm font-bold text-gray-900 bg-transparent focus:outline-none cursor-pointer">
+                                ${generateTimeOptions(end1)}
+                            </select>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'partido') {
+                const start1 = presetTimes?.start1 || '10:00';
+                const end1 = presetTimes?.end1 || '14:00';
+                const start2 = presetTimes?.start2 || '17:00';
+                const end2 = presetTimes?.end2 || '21:00';
+
+                // 4 listas desplegables alternadas: T1 Inicio / T1 Fin y T2 Inicio / T2 Fin
+                timeContainer.innerHTML = `
+                    <div class="space-y-2.5">
+                        <!-- Primer Turno -->
+                        <div class="bg-worten-light/70 p-3 rounded-2xl border border-red-200">
+                            <span class="block text-[10px] font-extrabold text-worten-red uppercase mb-1.5">Primer Turno</span>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] text-gray-500">Inicio T1</label>
+                                    <select id="single-start1" onchange="updateSingleDayPreview()" class="w-full text-sm font-bold text-gray-900 bg-transparent focus:outline-none cursor-pointer">
+                                        ${generateTimeOptions(start1)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500">Fin T1</label>
+                                    <select id="single-end1" onchange="updateSingleDayPreview()" class="w-full text-sm font-bold text-gray-900 bg-transparent focus:outline-none cursor-pointer">
+                                        ${generateTimeOptions(end1)}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Segundo Turno -->
+                        <div class="bg-gray-100 p-3 rounded-2xl border border-gray-300">
+                            <span class="block text-[10px] font-extrabold text-gray-700 uppercase mb-1.5">Segundo Turno</span>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] text-gray-500">Inicio T2</label>
+                                    <select id="single-start2" onchange="updateSingleDayPreview()" class="w-full text-sm font-bold text-gray-900 bg-transparent focus:outline-none cursor-pointer">
+                                        ${generateTimeOptions(start2)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500">Fin T2</label>
+                                    <select id="single-end2" onchange="updateSingleDayPreview()" class="w-full text-sm font-bold text-gray-900 bg-transparent focus:outline-none cursor-pointer">
+                                        ${generateTimeOptions(end2)}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderIcons();
+            updateSingleDayPreview();
+        }
+
+        // Calcular minutos del día actual en el formulario de ingreso
+        function getCurrentSingleDayMinutes() {
+            const type = document.getElementById('single-shift-type').value;
+            let mins = 0;
+
+            if (type === 'normal') {
+                const s1 = timeToMinutes(document.getElementById('single-start1')?.value);
+                const e1 = timeToMinutes(document.getElementById('single-end1')?.value);
+                if (e1 > s1) mins = e1 - s1;
+            } else if (type === 'partido') {
+                const s1 = timeToMinutes(document.getElementById('single-start1')?.value);
+                const e1 = timeToMinutes(document.getElementById('single-end1')?.value);
+                const s2 = timeToMinutes(document.getElementById('single-start2')?.value);
+                const e2 = timeToMinutes(document.getElementById('single-end2')?.value);
+                if (e1 > s1) mins += (e1 - s1);
+                if (e2 > s2) mins += (e2 - s2);
+            }
+            return mins;
+        }
+
+        // Actualizar vista previa de horas del día seleccionado
+        function updateSingleDayPreview() {
+            const type = document.getElementById('single-shift-type').value;
+            const mins = getCurrentSingleDayMinutes();
+            const previewEl = document.getElementById('single-day-preview-hours');
+            previewEl.textContent = type === 'libre' ? 'DÍA LIBRE (0h 00m)' : formatMinutes(mins);
+        }
+
+        // Ingresar o actualizar un día en la lista acumulada
+        function addOrUpdateDayEntry() {
+            const dayName = document.getElementById('single-day-name').value;
+            const shiftType = document.getElementById('single-shift-type').value;
+            const mins = getCurrentSingleDayMinutes();
+
+            if (shiftType !== 'libre' && mins <= 0) {
+                showToast('La hora final debe ser posterior a la hora de inicio.', 'error');
+                return;
+            }
+
+            const entry = {
+                dayName,
+                shiftType,
+                start1: document.getElementById('single-start1')?.value || '',
+                end1: document.getElementById('single-end1')?.value || '',
+                start2: document.getElementById('single-start2')?.value || '',
+                end2: document.getElementById('single-end2')?.value || '',
+                minutes: mins,
+                subtotal: shiftType === 'libre' ? 'LIBRE' : formatMinutes(mins)
+            };
+
+            // Si el día ya existía, se actualiza; si no, se agrega
+            const existingIndex = registeredDays.findIndex(d => d.dayName === dayName);
+            if (existingIndex !== -1) {
+                registeredDays[existingIndex] = entry;
+                showToast(`${dayName} actualizado correctamente.`);
+            } else {
+                registeredDays.push(entry);
+                showToast(`${dayName} ingresado al cuadrante.`);
+            }
+
+            // Ordenar los días de Lunes a Domingo
+            registeredDays.sort((a, b) => DAY_ORDER.indexOf(a.dayName) - DAY_ORDER.indexOf(b.dayName));
+
+            // Avanzar automáticamente al siguiente día libre en el selector para agilizar la carga
+            advanceToNextDay(dayName);
+            renderRegisteredDays();
+        }
+
+        // Avanzar selector al siguiente día de la semana tras ingresar uno
+        function advanceToNextDay(currentDayName) {
+            const currentIdx = DAY_ORDER.indexOf(currentDayName);
+            if (currentIdx !== -1 && currentIdx < DAY_ORDER.length - 1) {
+                document.getElementById('single-day-name').value = DAY_ORDER[currentIdx + 1];
+            }
+        }
+
+        // Cargar un día ya ingresado de vuelta al formulario para editarlo
+        function editRegisteredDay(dayName) {
+            const dayObj = registeredDays.find(d => d.dayName === dayName);
+            if (!dayObj) return;
+
+            document.getElementById('single-day-name').value = dayObj.dayName;
+            document.getElementById('single-shift-type').value = dayObj.shiftType;
+            handleSingleShiftTypeChange({
+                start1: dayObj.start1,
+                end1: dayObj.end1,
+                start2: dayObj.start2,
+                end2: dayObj.end2
+            });
+            showToast(`Editando ${dayName}. Modifica las horas y pulsa "Ingresar Día".`);
+        }
+
+        // Eliminar un día ingresado
+        function removeRegisteredDay(dayName) {
+            registeredDays = registeredDays.filter(d => d.dayName !== dayName);
+            renderRegisteredDays();
+            showToast(`${dayName} eliminado del cuadrante.`);
+        }
+
+        // Renderizar la lista de días ingresados con horas por día y suma acumulada progresiva
+        function renderRegisteredDays() {
+            const listContainer = document.getElementById('registered-days-list');
+            const modalContainer = document.getElementById('modal-summary-content');
+
+            if (registeredDays.length === 0) {
+                const emptyHTML = `
+                    <div class="h-60 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-gray-200 rounded-2xl text-gray-400">
+                        <i data-lucide="calendar-clock" class="w-10 h-10 mb-2 text-gray-300"></i>
+                        <p class="text-sm font-semibold text-gray-500">Aún no has ingresado ningún día</p>
+                        <p class="text-xs mt-1">Selecciona un día y su horario a la izquierda y pulsa "Ingresar Día".</p>
+                    </div>
+                `;
+                listContainer.innerHTML = emptyHTML;
+                modalContainer.innerHTML = emptyHTML;
+                document.getElementById('total-hours-display').textContent = '0h 00m';
+                document.getElementById('modal-total-badge').textContent = '0h 00m';
+                renderIcons();
+                return;
+            }
+
+            let runningMinutes = 0;
+            let cardsHTML = '';
+
+            registeredDays.forEach((d, idx) => {
+                runningMinutes += d.minutes;
+                const accumulatedStr = formatMinutes(runningMinutes);
+
+                let badgeHTML = '';
+                let scheduleDetail = '';
+
+                if (d.shiftType === 'libre') {
+                    badgeHTML = `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">DÍA LIBRE</span>`;
+                    scheduleDetail = `<span class="text-xs text-gray-500">Descanso semanal</span>`;
+                } else if (d.shiftType === 'normal') {
+                    badgeHTML = `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-worten-light text-worten-red border border-red-200">NORMAL</span>`;
+                    scheduleDetail = `<span class="text-xs font-bold text-gray-800">${d.start1} - ${d.end1}</span>`;
+                } else if (d.shiftType === 'partido') {
+                    badgeHTML = `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-gray-800 text-white">PARTIDO</span>`;
+                    scheduleDetail = `<span class="text-xs font-bold text-gray-800">T1: ${d.start1}-${d.end1} <span class="text-gray-400 mx-1">|</span> T2: ${d.start2}-${d.end2}</span>`;
+                }
+
+                cardsHTML += `
+                    <div class="p-3.5 rounded-2xl border border-gray-200 bg-gray-50/70 hover:bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-full bg-worten-red text-white font-bold text-xs flex items-center justify-center shrink-0">
+                                ${idx + 1}
+                            </span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-gray-900">${d.dayName}</span>
+                                    ${badgeHTML}
+                                </div>
+                                <div class="mt-0.5">${scheduleDetail}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-200">
+                            <!-- Horas del Día vs Acumulado -->
+                            <div class="text-right">
+                                <div class="text-xs font-extrabold text-gray-900">
+                                    Día: <span class="text-worten-red">${d.subtotal}</span>
+                                </div>
+                                <div class="text-[11px] font-semibold text-gray-500">
+                                    Acumulado: <span class="text-gray-800 font-bold">${accumulatedStr}</span>
+                                </div>
+                            </div>
+
+                            <!-- Acciones rápidas (Editar / Borrar) -->
+                            <div class="flex items-center gap-1">
+                                <button onclick="editRegisteredDay('${d.dayName}')" class="p-1.5 text-gray-500 hover:text-worten-red hover:bg-worten-light rounded-full transition" title="Modificar día">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="removeRegisteredDay('${d.dayName}')" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-full transition" title="Eliminar día">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const totalFormatted = formatMinutes(runningMinutes);
+            listContainer.innerHTML = cardsHTML;
+            modalContainer.innerHTML = cardsHTML;
+            document.getElementById('total-hours-display').textContent = totalFormatted;
+            document.getElementById('modal-total-badge').textContent = totalFormatted;
+            renderIcons();
+        }
+
+        // Abrir y cerrar el modal ampliado de resumen acumulado
+        function openSummaryModal() {
+            document.getElementById('modal-week-subtitle').textContent = updateWeekPreview();
+            const modal = document.getElementById('summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Convertir HH:MM a minutos totales
+        function timeToMinutes(timeStr) {
+            if (!timeStr) return 0;
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        // Formatear minutos a "Xh YYm"
+        function formatMinutes(totalMins) {
+            if (totalMins <= 0) return '0h 00m';
+            const h = Math.floor(totalMins / 60);
+            const m = totalMins % 60;
+            return `${h}h ${String(m).padStart(2, '0')}m`;
+        }
+
+        // Obtener el total de horas acumuladas actual
+        function calculateTotalHours() {
+            const totalMins = registeredDays.reduce((acc, d) => acc + (d.minutes || 0), 0);
+            return formatMinutes(totalMins);
+        }
+
+        // Actualizar vista previa de la etiqueta de fechas
+        function updateWeekPreview() {
+            const sDay = document.getElementById('start-day').value || '__';
+            const sMonth = document.getElementById('start-month').value;
+            const eDay = document.getElementById('end-day').value || '__';
+            const eMonth = document.getElementById('end-month').value;
+            const year = document.getElementById('week-year').value || '2026';
+
+            const label = `Del ${sDay} de ${sMonth} al ${eDay} de ${eMonth} de ${year}`;
+            document.getElementById('week-summary-badge').textContent = label;
+            return label;
+        }
+
+        // Recopilar todos los datos del formulario en un objeto estructurado
+        function gatherFormData() {
+            const sDay = document.getElementById('start-day').value.trim();
+            const sMonth = document.getElementById('start-month').value;
+            const eDay = document.getElementById('end-day').value.trim();
+            const eMonth = document.getElementById('end-month').value;
+            const year = document.getElementById('week-year').value.trim();
+
+            if (!sDay || !eDay || !year) {
+                showToast('Por favor, completa el día de inicio, día final y año.', 'error');
+                return null;
+            }
+
+            if (registeredDays.length === 0) {
+                showToast('Debes ingresar al menos un día antes de guardar o exportar.', 'error');
+                return null;
+            }
+
+            const daysData = registeredDays.map((d, idx) => ({
+                id: idx + 1,
+                dayName: d.dayName,
+                shiftType: d.shiftType,
+                start1: d.start1,
+                end1: d.end1,
+                start2: d.start2,
+                end2: d.end2,
+                minutes: d.minutes,
+                subtotal: d.subtotal
+            }));
+
+            // ID único clasificado por fecha para el motor de búsqueda
+            const searchKey = `${year}_${sMonth}_${sDay}_al_${eMonth}_${eDay}`.toLowerCase();
+            const displayTitle = `${sDay} ${sMonth} - ${eDay} ${eMonth} ${year}`;
+
+            return {
+                id: currentEditingId || searchKey,
+                searchKey,
+                displayTitle,
+                startDay: sDay,
+                startMonth: sMonth,
+                endDay: eDay,
+                endMonth: eMonth,
+                year,
+                totalHours: calculateTotalHours(),
+                updatedAt: new Date().toISOString(),
+                days: daysData
+            };
+        }
+
+        // Guardar en almacenamiento local (indexado) y generar archivo .TXT para carpeta de Drive
+        function saveAndExportTxt() {
+            const data = gatherFormData();
+            if (!data) return;
+
+            // 1. Guardar / Sobrescribir en el índice local (LocalStorage)
+            const savedWeeks = JSON.parse(localStorage.getItem('worten_schedules_db') || '{}');
+            
+            // Si estábamos modificando una semana y cambió su fecha clave, eliminar la antigua
+            if (currentEditingId && currentEditingId !== data.searchKey) {
+                delete savedWeeks[currentEditingId];
+            }
+            
+            data.id = data.searchKey;
+            savedWeeks[data.searchKey] = data;
+            localStorage.setItem('worten_schedules_db', JSON.stringify(savedWeeks));
+
+            currentEditingId = data.searchKey;
+            updateModeIndicator(true, data.displayTitle);
+            refreshSavedWeeksDropdown();
+
+            // 2. Construir el contenido del archivo .TXT legible y estructurado para Drive
+            let txtContent = `============================================================\n`;
+            txtContent += `           WORTEN - REGISTRO DE HORARIO SEMANAL             \n`;
+            txtContent += `============================================================\n`;
+            txtContent += `FECHA_SEMANA: ${data.displayTitle}\n`;
+            txtContent += `INDICE_BUSQUEDA: ${data.searchKey}\n`;
+            txtContent += `TOTAL_HORAS: ${data.totalHours}\n`;
+            txtContent += `ULTIMA_MODIFICACION: ${new Date().toLocaleString('es-ES')}\n`;
+            txtContent += `------------------------------------------------------------\n\n`;
+
+            data.days.forEach(d => {
+                let horarioDesc = '';
+                if (d.shiftType === 'libre') {
+                    horarioDesc = 'DÍA LIBRE';
+                } else if (d.shiftType === 'normal') {
+                    horarioDesc = `Jornada Normal | ${d.start1} a ${d.end1}`;
+                } else if (d.shiftType === 'partido') {
+                    horarioDesc = `Turno Partido  | T1: ${d.start1} a ${d.end1} / T2: ${d.start2} a ${d.end2}`;
+                }
+                txtContent += `[${d.id}] ${d.dayName.padEnd(10, ' ')} : ${horarioDesc} (${d.subtotal})\n`;
+            });
+
+            txtContent += `\n------------------------------------------------------------\n`;
+            txtContent += `### DATOS_SISTEMA_NO_BORRAR (Para reimportar/modificar) ###\n`;
+            txtContent += JSON.stringify(data);
+
+            // 3. Descargar archivo .TXT listo para guardar en la carpeta de Drive
+            const fileName = `Horario_Worten_${data.year}_${data.startMonth}_${data.startDay}_al_${data.endDay}_${data.endMonth}.txt`;
+            const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Semana guardada en buscador y archivo .TXT exportado para Drive.');
+        }
+
+        // Exportar PDF Estético con colores corporativos Worten (Rojo y Blanco)
+        function exportToPDF() {
+            const data = gatherFormData();
+            if (!data) return;
+
+            if (typeof html2pdf === 'undefined') {
+                showToast('La librería de PDF aún se está cargando. Inténtalo de nuevo en un segundo.', 'error');
+                return;
+            }
+
+            // Rellenar plantilla oculta
+            document.getElementById('pdf-period').textContent = data.displayTitle;
+            document.getElementById('pdf-total-hours').textContent = `Total Semanal: ${data.totalHours}`;
+            document.getElementById('pdf-generated-date').textContent = `Generado el ${new Date().toLocaleDateString('es-ES')}`;
+
+            const tbody = document.getElementById('pdf-table-body');
+            tbody.innerHTML = '';
+
+            data.days.forEach((d, idx) => {
+                const bg = idx % 2 === 0 ? '#FFFFFF' : '#F9FAFB';
+                let tipoBadge = '';
+                let t1Text = '-';
+                let t2Text = '-';
+
+                if (d.shiftType === 'libre') {
+                    tipoBadge = `<span style="background:#DCFCE7; color:#166534; padding:3px 10px; border-radius:12px; font-weight:700; font-size:11px;">DÍA LIBRE</span>`;
+                } else if (d.shiftType === 'normal') {
+                    tipoBadge = `<span style="background:#FEE2E2; color:#E30613; padding:3px 10px; border-radius:12px; font-weight:700; font-size:11px;">JORNADA NORMAL</span>`;
+                    t1Text = `${d.start1} - ${d.end1}`;
+                } else if (d.shiftType === 'partido') {
+                    tipoBadge = `<span style="background:#1F2937; color:#FFFFFF; padding:3px 10px; border-radius:12px; font-weight:700; font-size:11px;">TURNO PARTIDO</span>`;
+                    t1Text = `${d.start1} - ${d.end1}`;
+                    t2Text = `${d.start2} - ${d.end2}`;
+                }
+
+                tbody.innerHTML += `
+                    <tr style="background-color: ${bg}; border-bottom: 1px solid #E5E7EB;">
+                        <td style="padding: 12px 16px; font-weight: 700; color: #111827;">${d.dayName}</td>
+                        <td style="padding: 12px 16px;">${tipoBadge}</td>
+                        <td style="padding: 12px 16px; font-weight: 600; color: #374151;">${t1Text}</td>
+                        <td style="padding: 12px 16px; font-weight: 600; color: #374151;">${t2Text}</td>
+                        <td style="padding: 12px 16px; font-weight: 800; text-align: right; color: #E30613;">${d.subtotal}</td>
+                    </tr>
+                `;
+            });
+
+            const element = document.getElementById('pdf-template');
+            const pdfFileName = `Cuadrante_Worten_${data.startDay}_${data.startMonth}_${data.year}.pdf`;
+
+            const opt = {
+                margin: 0.4,
+                filename: pdfFileName,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+
+            showToast('Generando documento PDF estético...');
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('PDF descargado correctamente.');
+            });
+        }
+
+        // Cargar datos en el formulario (para consulta o modificación)
+        function populateFormWithData(data) {
+            document.getElementById('start-day').value = data.startDay;
+            document.getElementById('start-month').value = data.startMonth;
+            document.getElementById('end-day').value = data.endDay;
+            document.getElementById('end-month').value = data.endMonth;
+            document.getElementById('week-year').value = data.year;
+            updateWeekPreview();
+
+            registeredDays = data.days.map(d => {
+                // Reconstruir minutos si se importa un archivo antiguo
+                let mins = d.minutes;
+                if (typeof mins !== 'number') {
+                    mins = 0;
+                    if (d.shiftType === 'normal') {
+                        mins = Math.max(0, timeToMinutes(d.end1) - timeToMinutes(d.start1));
+                    } else if (d.shiftType === 'partido') {
+                        mins = Math.max(0, timeToMinutes(d.end1) - timeToMinutes(d.start1)) +
+                               Math.max(0, timeToMinutes(d.end2) - timeToMinutes(d.start2));
+                    }
+                }
+                return {
+                    dayName: d.dayName,
+                    shiftType: d.shiftType,
+                    start1: d.start1 || '',
+                    end1: d.end1 || '',
+                    start2: d.start2 || '',
+                    end2: d.end2 || '',
+                    minutes: mins,
+                    subtotal: d.shiftType === 'libre' ? 'LIBRE' : formatMinutes(mins)
+                };
+            });
+
+            renderRegisteredDays();
+            currentEditingId = data.searchKey;
+            updateModeIndicator(true, data.displayTitle);
+        }
+
+        // Importar archivo .TXT desde Google Drive / ordenador para visualizar o modificar
+        function importTxtFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const marker = '### DATOS_SISTEMA_NO_BORRAR (Para reimportar/modificar) ###';
+                const parts = content.split(marker);
+
+                if (parts.length < 2) {
+                    showToast('El archivo .TXT no tiene el formato válido de Worten.', 'error');
+                    return;
+                }
+
+                try {
+                    const parsedData = JSON.parse(parts[1].trim());
+                    populateFormWithData(parsedData);
+
+                    // Guardarlo también en el índice local automáticamente
+                    const savedWeeks = JSON.parse(localStorage.getItem('worten_schedules_db') || '{}');
+                    savedWeeks[parsedData.searchKey] = parsedData;
+                    localStorage.setItem('worten_schedules_db', JSON.stringify(savedWeeks));
+                    refreshSavedWeeksDropdown();
+
+                    showToast(`Semana "${parsedData.displayTitle}" cargada. Lista para modificar.`);
+                } catch (err) {
+                    showToast('Error al leer los datos internos del archivo.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Reset input
+        }
+
+        // Actualizar desplegable de semanas guardadas
+        function refreshSavedWeeksDropdown(filterText = '') {
+            const select = document.getElementById('saved-weeks-select');
+            const savedWeeks = JSON.parse(localStorage.getItem('worten_schedules_db') || '{}');
+            const keys = Object.keys(savedWeeks).reverse();
+
+            select.innerHTML = '<option value="">-- Seleccionar semana guardada --</option>';
+
+            keys.forEach(key => {
+                const week = savedWeeks[key];
+                const searchable = `${week.displayTitle} ${week.searchKey}`.toLowerCase();
+                if (!filterText || searchable.includes(filterText.toLowerCase())) {
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = `${week.displayTitle} (${week.totalHours})`;
+                    if (currentEditingId === key) option.selected = true;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        // Filtrar semanas desde la barra de búsqueda
+        function filterSavedWeeks() {
+            const query = document.getElementById('search-input').value;
+            refreshSavedWeeksDropdown(query);
+        }
+
+        // Invocar semana seleccionada en el desplegable
+        function loadSelectedWeek() {
+            const key = document.getElementById('saved-weeks-select').value;
+            if (!key) return;
+
+            const savedWeeks = JSON.parse(localStorage.getItem('worten_schedules_db') || '{}');
+            if (savedWeeks[key]) {
+                populateFormWithData(savedWeeks[key]);
+                showToast(`Semana invocada: ${savedWeeks[key].displayTitle}`);
+            }
+        }
+
+        // Cambiar indicador visual entre "Nuevo" y "Modificando"
+        function updateModeIndicator(isEditing, title = '') {
+            const indicator = document.getElementById('mode-indicator');
+            const saveBtnText = document.getElementById('save-btn-text');
+
+            if (isEditing) {
+                indicator.className = 'text-xs font-semibold px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1.5';
+                indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Modificando: ${title}`;
+                saveBtnText.textContent = 'Sobrescribir y Exportar .TXT';
+            } else {
+                indicator.className = 'text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5';
+                indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Modo: Creación de Nuevo Horario`;
+                saveBtnText.textContent = 'Guardar y Exportar .TXT (Drive)';
+            }
+        }
+
+        // Reiniciar formulario para una semana nueva
+        function resetForm() {
+            currentEditingId = null;
+            registeredDays = [];
+            document.getElementById('start-day').value = '';
+            document.getElementById('end-day').value = '';
+            document.getElementById('saved-weeks-select').value = '';
+            document.getElementById('single-day-name').value = 'Lunes';
+            document.getElementById('single-shift-type').value = 'normal';
+            updateWeekPreview();
+            handleSingleShiftTypeChange();
+            renderRegisteredDays();
+            updateModeIndicator(false);
+            showToast('Formulario listo para una nueva semana.');
+        }
+
+        // Gestión del Modal de Google Drive
+        function openDriveConfigModal() {
+            const savedUrl = localStorage.getItem('worten_drive_folder_url') || DEFAULT_DRIVE_URL;
+            document.getElementById('drive-folder-url').value = savedUrl;
+            document.getElementById('open-drive-link').href = savedUrl;
+            const modal = document.getElementById('drive-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDriveConfigModal() {
+            const modal = document.getElementById('drive-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveDriveUrl() {
+            const url = document.getElementById('drive-folder-url').value.trim() || DEFAULT_DRIVE_URL;
+            localStorage.setItem('worten_drive_folder_url', url);
+            document.getElementById('open-drive-link').href = url;
+            document.getElementById('header-drive-btn').href = url;
+            showToast('Enlace de carpeta de Google Drive guardado.');
+            closeDriveConfigModal();
+        }
+
+        // Sistema de notificaciones Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle'}" class="w-5 h-5"></i>`;
+            renderIcons();
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            renderIcons();
+
+            const activeDriveUrl = localStorage.getItem('worten_drive_folder_url') || DEFAULT_DRIVE_URL;
+            document.getElementById('header-drive-btn').href = activeDriveUrl;
+            document.getElementById('open-drive-link').href = activeDriveUrl;
+
+            handleSingleShiftTypeChange();
+            renderRegisteredDays();
+            refreshSavedWeeksDropdown();
+            
+            // Cargar ejemplo por defecto (30 Nov - 6 Dic 2026) como sugeriste
+            document.getElementById('start-day').value = '30';
+            document.getElementById('start-month').value = 'Noviembre';
+            document.getElementById('end-day').value = '6';
+            document.getElementById('end-month').value = 'Diciembre';
+            document.getElementById('week-year').value = '2026';
+            updateWeekPreview();
+        });
+    </script>
+</body>
+</html>
