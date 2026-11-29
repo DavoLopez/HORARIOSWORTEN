@@ -79,9 +79,6 @@
                     </div>
                 </div>
 
-                <button onclick="openDriveConfigModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium p-2 rounded-full transition flex items-center justify-center backdrop-blur-sm" title="Gestionar Compañeros y Carpetas Drive">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                </button>
                 <button onclick="resetForm()" class="bg-white text-worten-red hover:bg-worten-light text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition shadow-sm flex items-center gap-1.5">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Nueva Semana</span>
@@ -359,61 +356,6 @@
                 <button onclick="closeSummaryModal()" class="px-5 py-2 rounded-full text-xs font-bold bg-gray-900 text-white hover:bg-black cursor-pointer">
                     Cerrar Vista
                 </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal de Configuración de Perfiles y Carpetas de Google Drive -->
-    <div id="drive-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-                <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <i data-lucide="users" class="w-5 h-5 text-worten-red"></i>
-                    Perfiles y Carpetas de Google Drive
-                </h3>
-    <!-- Modal de Configuración de Perfiles de Usuario -->
-    <div id="drive-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-                <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <i data-lucide="users" class="w-5 h-5 text-worten-red"></i>
-                    Perfiles de Usuario
-                </h3>
-                <button onclick="closeDriveConfigModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-full">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="py-4 space-y-4 text-sm text-gray-600 overflow-y-auto flex-grow">
-                <p>
-                    Cada compañero tiene su propio perfil para clasificar y exportar sus horarios semanales con su nombre.
-                </p>
-
-                <!-- Lista de perfiles actuales -->
-                <div class="space-y-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase">Perfiles Registrados</label>
-                    <div id="profiles-list-container" class="space-y-2">
-                        <!-- Se genera dinámicamente -->
-                    </div>
-                </div>
-                
-                <!-- Formulario para añadir / editar compañero -->
-                <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
-                    <p class="text-xs font-extrabold text-gray-800 uppercase">Añadir Nuevo Compañero/a</p>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-600 mb-1">Nombre del Compañero/a</label>
-                        <input type="text" id="new-profile-name" placeholder="Ej. Laura, Carlos, Ana..." class="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-worten-red">
-                    </div>
-                    <button onclick="addOrUpdateProfile()" class="w-full bg-worten-red hover:bg-worten-darkred text-white font-bold text-xs py-2.5 rounded-full transition">
-                        Guardar Compañero/a
-                    </button>
-                </div>
-
-                <div class="pt-2 border-t border-gray-100 flex items-center justify-end">
-                    <button onclick="closeDriveConfigModal()" class="px-4 py-2 rounded-full text-xs font-bold bg-gray-900 text-white hover:bg-black cursor-pointer">
-                        Listo
-                    </button>
-                </div>
             </div>
         </div>
     </div>
@@ -1245,85 +1187,6 @@
             renderRegisteredDays();
             updateModeIndicator(false);
             if (!silent) showToast('Formulario listo para una nueva semana.');
-        }
-
-        // Gestión del Modal de Perfiles de Usuario
-        function openDriveConfigModal() {
-            renderProfilesListInModal();
-            const modal = document.getElementById('drive-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeDriveConfigModal() {
-            const modal = document.getElementById('drive-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function renderProfilesListInModal() {
-            const container = document.getElementById('profiles-list-container');
-            container.innerHTML = '';
-            profiles.forEach(p => {
-                const isSelected = p.id === activeProfileId;
-                container.innerHTML += `
-                    <div class="p-3 rounded-2xl border ${isSelected ? 'border-worten-red bg-worten-light/50' : 'border-gray-200 bg-white'} flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="font-bold text-gray-900 text-xs truncate">${p.name}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            ${profiles.length > 1 ? `
-                                <button onclick="deleteProfile('${p.id}')" class="p-1.5 text-gray-400 hover:text-red-600 rounded-full" title="Eliminar perfil">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            });
-            renderIcons();
-        }
-
-        function addOrUpdateProfile() {
-            const name = document.getElementById('new-profile-name').value.trim();
-
-            if (!name) {
-                showToast('Introduce el nombre del compañero/a.', 'error');
-                return;
-            }
-
-            const id = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, '_');
-            const existingIdx = profiles.findIndex(p => p.id === id);
-
-            if (existingIdx !== -1) {
-                profiles[existingIdx].name = name;
-            } else {
-                profiles.push({ id, name });
-            }
-
-            localStorage.setItem('worten_team_profiles', JSON.stringify(profiles));
-            activeProfileId = id;
-            localStorage.setItem('worten_active_profile', activeProfileId);
-
-            document.getElementById('new-profile-name').value = '';
-
-            renderEmployeeSelector();
-            renderProfilesListInModal();
-            refreshSavedWeeksDropdown();
-            showToast(`Perfil de ${name} guardado y activado.`);
-        }
-
-        function deleteProfile(id) {
-            profiles = profiles.filter(p => p.id !== id);
-            localStorage.setItem('worten_team_profiles', JSON.stringify(profiles));
-            if (activeProfileId === id) {
-                activeProfileId = profiles[0].id;
-                localStorage.setItem('worten_active_profile', activeProfileId);
-            }
-            renderEmployeeSelector();
-            renderProfilesListInModal();
-            refreshSavedWeeksDropdown();
-            showToast('Perfil eliminado.');
         }
 
         // Sistema de notificaciones Toast
