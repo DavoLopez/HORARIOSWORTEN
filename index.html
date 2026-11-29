@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -59,30 +58,22 @@
                     worten
                 </div>
                 <div class="h-6 w-px bg-white/30 hidden sm:block"></div>
-                <h1 class="text-sm sm:text-base font-semibold tracking-wide uppercase hidden lg:block">
+                <h1 class="text-sm sm:text-base font-semibold tracking-wide uppercase hidden sm:block">
                     Portal de Gestión de Horarios
                 </h1>
             </div>
             
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Selector de Compañero / Perfil -->
-                <div class="relative">
-                    <select id="employee-select" onchange="handleEmployeeChange()" class="appearance-none bg-worten-darkred/80 hover:bg-worten-darkred text-white text-xs sm:text-sm font-bold pl-3.5 pr-8 py-2 rounded-full border border-white/25 focus:outline-none cursor-pointer">
-                        <!-- Se rellena dinámicamente con los perfiles -->
-                    </select>
-                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-white/80 absolute right-3 top-2.5 pointer-events-none"></i>
-                </div>
-
                 <a id="header-drive-btn" href="https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ" target="_blank" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full transition flex items-center gap-2 backdrop-blur-sm border border-white/20">
                     <i data-lucide="folder-open" class="w-4 h-4"></i>
-                    <span class="hidden md:inline" id="header-drive-label">Carpeta Drive</span>
+                    <span class="hidden md:inline">Abrir Carpeta Drive</span>
                 </a>
-                <button onclick="openDriveConfigModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium p-2 rounded-full transition flex items-center justify-center backdrop-blur-sm" title="Gestionar Compañeros y Carpetas Drive">
-                    <i data-lucide="users" class="w-4 h-4"></i>
+                <button onclick="openDriveConfigModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium p-2 rounded-full transition flex items-center justify-center backdrop-blur-sm" title="Configurar URL de Drive">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
                 </button>
                 <button onclick="resetForm()" class="bg-white text-worten-red hover:bg-worten-light text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition shadow-sm flex items-center gap-1.5">
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Nueva Semana</span>
+                    <span>Nueva Semana</span>
                 </button>
             </div>
         </div>
@@ -97,20 +88,20 @@
                 <div>
                     <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
                         <i data-lucide="search" class="w-5 h-5 text-worten-red"></i>
-                        Buscador de Semanas — <span id="active-employee-badge" class="text-worten-red">Principal</span>
+                        Buscador y Archivo de Semanas
                     </h2>
                     <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
-                        Filtra e invoca las semanas guardadas de este perfil o importa un archivo .TXT desde su carpeta de Drive.
+                        Invoca una semana guardada por fecha para consultarla o modificarla, o carga un archivo .TXT de tu Drive.
                     </p>
                 </div>
 
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                    <!-- Selector rápido de semanas ya guardadas -->
-                    <div class="relative flex-grow sm:w-64">
-                        <select id="saved-weeks-select" onchange="loadSelectedWeek()" class="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-800 text-sm font-medium rounded-full pl-4 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-transparent cursor-pointer">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Selector rápido de semanas indexadas -->
+                    <div class="relative flex-grow sm:w-72">
+                        <select id="saved-weeks-select" onchange="loadSelectedWeek()" class="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-full pl-4 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-transparent font-medium cursor-pointer">
                             <option value="">-- Seleccionar semana guardada --</option>
                         </select>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 absolute right-3.5 top-3 pointer-events-none"></i>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 absolute right-3.5 top-3 pointer-events-none"></i>
                     </div>
 
                     <!-- Botón para importar archivo TXT desde el dispositivo / Drive -->
@@ -349,55 +340,56 @@
             </div>
 
             <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
-    <!-- Modal de Configuración de Perfiles y Carpetas de Google Drive -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-gray-500 uppercase">Total Horas Semana:</span>
+                    <span id="modal-total-badge" class="text-base font-extrabold text-white bg-worten-red px-4 py-1 rounded-full">0h 00m</span>
+                </div>
+                <button onclick="closeSummaryModal()" class="px-5 py-2 rounded-full text-xs font-bold bg-gray-900 text-white hover:bg-black">
+                    Cerrar Vista
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración de Carpeta de Google Drive -->
     <div id="drive-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100">
             <div class="flex items-center justify-between pb-3 border-b border-gray-100">
                 <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <i data-lucide="users" class="w-5 h-5 text-worten-red"></i>
-                    Perfiles y Carpetas de Google Drive
+                    <i data-lucide="folder-sync" class="w-5 h-5 text-worten-red"></i>
+                    Carpeta de Horarios en Google Drive
                 </h3>
                 <button onclick="closeDriveConfigModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-full">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             
-            <div class="py-4 space-y-4 text-sm text-gray-600 overflow-y-auto flex-grow">
+            <div class="py-4 space-y-4 text-sm text-gray-600">
                 <p>
-                    Cada compañero tiene su propio espacio de búsqueda y enlace directo a su subcarpeta dentro de Google Drive.
+                    Guarda el enlace directo a tu carpeta específica de <strong>Horarios Worten</strong> en Google Drive para acceder rápidamente y subir tus archivos <code class="bg-gray-100 px-1.5 py-0.5 rounded text-worten-red font-semibold">.txt</code> exportados.
                 </p>
-
-                <!-- Lista de perfiles actuales -->
-                <div class="space-y-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase">Perfiles Registrados</label>
-                    <div id="profiles-list-container" class="space-y-2">
-                        <!-- Se genera dinámicamente -->
-                    </div>
-                </div>
                 
-                <!-- Formulario para añadir / editar compañero -->
-                <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
-                    <p class="text-xs font-extrabold text-gray-800 uppercase">Añadir o Actualizar Compañero/a</p>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-600 mb-1">Nombre del Compañero/a</label>
-                        <input type="text" id="new-profile-name" placeholder="Ej. Laura, Carlos, Ana..." class="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-worten-red">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-600 mb-1">URL de su Subcarpeta en Google Drive</label>
-                        <input type="url" id="new-profile-url" placeholder="https://drive.google.com/drive/folders/..." class="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-worten-red">
-                    </div>
-                    <button onclick="addOrUpdateProfile()" class="w-full bg-worten-red hover:bg-worten-darkred text-white font-bold text-xs py-2.5 rounded-full transition">
-                        Guardar Perfil y Carpeta Drive
-                    </button>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">URL de tu Carpeta de Google Drive</label>
+                    <input type="url" id="drive-folder-url" value="https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ" placeholder="https://drive.google.com/drive/folders/..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-worten-red">
+                </div>
+
+                <div class="bg-worten-light border border-red-100 rounded-2xl p-3.5 text-xs text-gray-700 space-y-1">
+                    <p class="font-bold text-worten-red">¿Cómo funciona el flujo con Drive?</p>
+                    <p>1. Al pulsar <strong>"Guardar y Exportar .TXT"</strong>, la web indexa la semana en tu buscador local y descarga el archivo clasificado (ej. <code class="font-mono">Horario_Worten_2026_Noviembre_30_al_6_Diciembre.txt</code>).</p>
+                    <p>2. Puedes abrir tu carpeta de Drive con un clic desde aquí y soltar el archivo, o usar el botón <strong>"Importar .TXT"</strong> cuando quieras recuperar o modificar una semana.</p>
                 </div>
             </div>
 
             <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
                 <a id="open-drive-link" href="https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ" target="_blank" class="text-xs font-bold text-worten-red hover:underline flex items-center gap-1">
                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                    Abrir carpeta activa en Drive
+                    Abrir mi carpeta en Drive
                 </a>
-                <button onclick="closeDriveConfigModal()" class="px-5 py-2 rounded-full text-xs font-bold bg-gray-900 text-white hover:bg-black">Cerrar</button>
+                <div class="flex gap-2">
+                    <button onclick="closeDriveConfigModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-gray-600 hover:bg-gray-100">Cerrar</button>
+                    <button onclick="saveDriveUrl()" class="px-5 py-2 rounded-full text-xs font-bold bg-worten-red text-white hover:bg-worten-darkred">Guardar Enlace</button>
+                </div>
             </div>
         </div>
     </div>
@@ -412,7 +404,6 @@
                         worten
                     </div>
                     <h1 style="font-size: 20px; font-weight: 700; margin-top: 10px; letter-spacing: 0.5px;">CUADRANTE HORARIO SEMANAL</h1>
-                    <p id="pdf-employee-name" style="font-size: 13px; font-weight: 600; opacity: 0.95; margin-top: 2px;">Empleado/a: David</p>
                 </div>
                 <div style="text-align: right;">
                     <p style="font-size: 12px; opacity: 0.9; text-transform: uppercase;">Período Seleccionado</p>
@@ -449,90 +440,14 @@
 
     <!-- Lógica de la Aplicación -->
     <script>
-        // Renderizado seguro de iconos Lucide
+        // URL predeterminada de tu carpeta específica en Google Drive
+        const DEFAULT_DRIVE_URL = 'https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ';
+
+        // Función segura para renderizar iconos Lucide sin lanzar errores si la librería aún está cargando
         function renderIcons() {
-            if (typeof lucide !== 'undefined' && lucide.createIcons) {
-                lucide.createIcons();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
             }
-        }
-
-        // Perfiles predeterminados del equipo (Puedes añadir más desde la web o editar esta lista)
-        const DEFAULT_PROFILES = [
-            {
-                id: 'david',
-                name: 'David',
-                driveUrl: 'https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ'
-            },
-            {
-                id: 'alba',
-                name: 'Alba',
-                driveUrl: 'https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ'
-            },
-            {
-                id: 'genesis',
-                name: 'Génesis',
-                driveUrl: 'https://drive.google.com/drive/folders/1P8-DqybsjGj41MXFG48Kq_gcPV_QZSxZ'
-            }
-        ];
-
-        let profiles = [];
-        let activeProfileId = 'david';
-
-        function getActiveProfile() {
-            return profiles.find(p => p.id === activeProfileId) || profiles[0];
-        }
-
-        function loadProfiles() {
-            const stored = localStorage.getItem('worten_team_profiles');
-            if (stored) {
-                profiles = JSON.parse(stored);
-                // Asegurar que David, Alba y Génesis existan siempre en la lista inicial
-                DEFAULT_PROFILES.forEach(def => {
-                    if (!profiles.some(p => p.id === def.id)) {
-                        profiles.push(def);
-                    }
-                });
-                profiles = profiles.filter(p => p.id !== 'principal');
-                localStorage.setItem('worten_team_profiles', JSON.stringify(profiles));
-            } else {
-                profiles = [...DEFAULT_PROFILES];
-                localStorage.setItem('worten_team_profiles', JSON.stringify(profiles));
-            }
-            const lastActive = localStorage.getItem('worten_active_profile');
-            if (lastActive && profiles.some(p => p.id === lastActive)) {
-                activeProfileId = lastActive;
-            } else {
-                activeProfileId = profiles[0].id;
-            }
-            renderEmployeeSelector();
-        }
-
-        function renderEmployeeSelector() {
-            const select = document.getElementById('employee-select');
-            select.innerHTML = '';
-            profiles.forEach(p => {
-                const opt = document.createElement('option');
-                opt.value = p.id;
-                opt.textContent = p.name;
-                opt.className = 'text-gray-900 bg-white font-semibold';
-                if (p.id === activeProfileId) opt.selected = true;
-                select.appendChild(opt);
-            });
-
-            const current = getActiveProfile();
-            document.getElementById('active-employee-badge').textContent = current.name;
-            document.getElementById('header-drive-btn').href = current.driveUrl;
-            document.getElementById('header-drive-label').textContent = `Drive (${current.name.split(' ')[0]})`;
-            document.getElementById('open-drive-link').href = current.driveUrl;
-        }
-
-        function handleEmployeeChange() {
-            activeProfileId = document.getElementById('employee-select').value;
-            localStorage.setItem('worten_active_profile', activeProfileId);
-            renderEmployeeSelector();
-            resetForm(true);
-            refreshSavedWeeksDropdown();
-            showToast(`Perfil cambiado a: ${getActiveProfile().name}`);
         }
 
         // Orden estándar de los días para mantener el cuadrante ordenado automáticamente
@@ -908,16 +823,12 @@
                 subtotal: d.subtotal
             }));
 
-            // ID único clasificado por fecha y perfil para el motor de búsqueda
-            const profile = getActiveProfile();
-            const cleanProfileSlug = profile.id.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-            const searchKey = `${cleanProfileSlug}__${year}_${sMonth}_${sDay}_al_${eMonth}_${eDay}`.toLowerCase();
+            // ID único clasificado por fecha para el motor de búsqueda
+            const searchKey = `${year}_${sMonth}_${sDay}_al_${eMonth}_${eDay}`.toLowerCase();
             const displayTitle = `${sDay} ${sMonth} - ${eDay} ${eMonth} ${year}`;
 
             return {
                 id: currentEditingId || searchKey,
-                profileId: profile.id,
-                employeeName: profile.name,
                 searchKey,
                 displayTitle,
                 startDay: sDay,
@@ -929,16 +840,6 @@
                 updatedAt: new Date().toISOString(),
                 days: daysData
             };
-        }
-
-        // Generar nombre de archivo estandarizado con el nombre del usuario y el rango de la semana
-        function buildStandardFileName(data, extension) {
-            const cleanUser = data.employeeName
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^a-zA-Z0-9]/g, '_')
-                .toUpperCase();
-            return `${cleanUser}_Horario_Worten_${data.startDay}_${data.startMonth}_al_${data.endDay}_${data.endMonth}_${data.year}.${extension}`;
         }
 
         // Guardar en almacenamiento local (indexado) y generar archivo .TXT para carpeta de Drive
@@ -966,10 +867,9 @@
             let txtContent = `============================================================\n`;
             txtContent += `           WORTEN - REGISTRO DE HORARIO SEMANAL             \n`;
             txtContent += `============================================================\n`;
-            txtContent += `USUARIO / EMPLEADO: ${data.employeeName.toUpperCase()}\n`;
-            txtContent += `SEMANA REGISTRADA:  ${data.displayTitle}\n`;
-            txtContent += `INDICE_BUSQUEDA:    ${data.searchKey}\n`;
-            txtContent += `TOTAL_HORAS:        ${data.totalHours}\n`;
+            txtContent += `FECHA_SEMANA: ${data.displayTitle}\n`;
+            txtContent += `INDICE_BUSQUEDA: ${data.searchKey}\n`;
+            txtContent += `TOTAL_HORAS: ${data.totalHours}\n`;
             txtContent += `ULTIMA_MODIFICACION: ${new Date().toLocaleString('es-ES')}\n`;
             txtContent += `------------------------------------------------------------\n\n`;
 
@@ -989,8 +889,8 @@
             txtContent += `### DATOS_SISTEMA_NO_BORRAR (Para reimportar/modificar) ###\n`;
             txtContent += JSON.stringify(data);
 
-            // 3. Descargar archivo .TXT con el nombre del usuario y la semana en el título del archivo
-            const fileName = buildStandardFileName(data, 'txt');
+            // 3. Descargar archivo .TXT listo para guardar en la carpeta de Drive
+            const fileName = `Horario_Worten_${data.year}_${data.startMonth}_${data.startDay}_al_${data.endDay}_${data.endMonth}.txt`;
             const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1001,7 +901,7 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast(`Archivo "${fileName}" guardado y descargado.`);
+            showToast('Semana guardada en buscador y archivo .TXT exportado para Drive.');
         }
 
         // Exportar PDF Estético con colores corporativos Worten (Rojo y Blanco)
@@ -1015,7 +915,6 @@
             }
 
             // Rellenar plantilla oculta
-            document.getElementById('pdf-employee-name').textContent = `Empleado/a: ${data.employeeName}`;
             document.getElementById('pdf-period').textContent = data.displayTitle;
             document.getElementById('pdf-total-hours').textContent = `Total Semanal: ${data.totalHours}`;
             document.getElementById('pdf-generated-date').textContent = `Generado el ${new Date().toLocaleDateString('es-ES')}`;
@@ -1052,7 +951,8 @@
             });
 
             const element = document.getElementById('pdf-template');
-            const pdfFileName = buildStandardFileName(data, 'pdf');
+            const pdfFileName = `Cuadrante_Worten_${data.startDay}_${data.startMonth}_${data.year}.pdf`;
+
             const opt = {
                 margin: 0.4,
                 filename: pdfFileName,
@@ -1063,7 +963,7 @@
 
             showToast('Generando documento PDF estético...');
             html2pdf().set(opt).from(element).save().then(() => {
-                showToast(`PDF "${pdfFileName}" descargado.`);
+                showToast('PDF descargado correctamente.');
             });
         }
 
@@ -1136,21 +1036,20 @@
                     showToast('Error al leer los datos internos del archivo.', 'error');
                 }
             };
-        // Actualizar desplegable de semanas guardadas (filtrado por el compañero activo)
+            reader.readAsText(file);
+            event.target.value = ''; // Reset input
+        }
+
+        // Actualizar desplegable de semanas guardadas
         function refreshSavedWeeksDropdown(filterText = '') {
             const select = document.getElementById('saved-weeks-select');
             const savedWeeks = JSON.parse(localStorage.getItem('worten_schedules_db') || '{}');
             const keys = Object.keys(savedWeeks).reverse();
-            const currentProfile = getActiveProfile();
 
-            select.innerHTML = `<option value="">-- Semanas de ${currentProfile.name} --</option>`;
+            select.innerHTML = '<option value="">-- Seleccionar semana guardada --</option>';
 
             keys.forEach(key => {
                 const week = savedWeeks[key];
-                // Filtrar por el perfil seleccionado (compatibilidad con registros antiguos sin profileId)
-                const belongsToProfile = week.profileId ? week.profileId === currentProfile.id : currentProfile.id === 'principal';
-                if (!belongsToProfile) return;
-
                 const searchable = `${week.displayTitle} ${week.searchKey}`.toLowerCase();
                 if (!filterText || searchable.includes(filterText.toLowerCase())) {
                     const option = document.createElement('option');
@@ -1197,7 +1096,7 @@
         }
 
         // Reiniciar formulario para una semana nueva
-        function resetForm(silent = false) {
+        function resetForm() {
             currentEditingId = null;
             registeredDays = [];
             document.getElementById('start-day').value = '';
@@ -1209,14 +1108,14 @@
             handleSingleShiftTypeChange();
             renderRegisteredDays();
             updateModeIndicator(false);
-            if (!silent) showToast('Formulario listo para una nueva semana.');
+            showToast('Formulario listo para una nueva semana.');
         }
 
-        // Gestión del Modal de Perfiles y Carpetas de Google Drive
+        // Gestión del Modal de Google Drive
         function openDriveConfigModal() {
-            renderProfilesListInModal();
-            const current = getActiveProfile();
-            document.getElementById('open-drive-link').href = current.driveUrl;
+            const savedUrl = localStorage.getItem('worten_drive_folder_url') || DEFAULT_DRIVE_URL;
+            document.getElementById('drive-folder-url').value = savedUrl;
+            document.getElementById('open-drive-link').href = savedUrl;
             const modal = document.getElementById('drive-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1228,76 +1127,13 @@
             modal.classList.remove('flex');
         }
 
-        function renderProfilesListInModal() {
-            const container = document.getElementById('profiles-list-container');
-            container.innerHTML = '';
-            profiles.forEach(p => {
-                const isSelected = p.id === activeProfileId;
-                container.innerHTML += `
-                    <div class="p-3 rounded-2xl border ${isSelected ? 'border-worten-red bg-worten-light/50' : 'border-gray-200 bg-white'} flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="font-bold text-gray-900 text-xs truncate">${p.name}</p>
-                            <p class="text-[11px] text-gray-500 truncate">${p.driveUrl}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <a href="${p.driveUrl}" target="_blank" class="p-1.5 text-worten-red hover:bg-red-100 rounded-full" title="Abrir su carpeta Drive">
-                                <i data-lucide="external-link" class="w-4 h-4"></i>
-                            </a>
-                            ${profiles.length > 1 ? `
-                                <button onclick="deleteProfile('${p.id}')" class="p-1.5 text-gray-400 hover:text-red-600 rounded-full" title="Eliminar perfil">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            });
-            renderIcons();
-        }
-
-        function addOrUpdateProfile() {
-            const name = document.getElementById('new-profile-name').value.trim();
-            const url = document.getElementById('new-profile-url').value.trim();
-
-            if (!name || !url) {
-                showToast('Introduce el nombre del compañero/a y el enlace de su carpeta Drive.', 'error');
-                return;
-            }
-
-            const id = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, '_');
-            const existingIdx = profiles.findIndex(p => p.id === id);
-
-            if (existingIdx !== -1) {
-                profiles[existingIdx].name = name;
-                profiles[existingIdx].driveUrl = url;
-            } else {
-                profiles.push({ id, name, driveUrl: url });
-            }
-
-            localStorage.setItem('worten_team_profiles', JSON.stringify(profiles));
-            activeProfileId = id;
-            localStorage.setItem('worten_active_profile', activeProfileId);
-
-            document.getElementById('new-profile-name').value = '';
-            document.getElementById('new-profile-url').value = '';
-
-            renderEmployeeSelector();
-            renderProfilesListInModal();
-            refreshSavedWeeksDropdown();
-            showToast(`Perfil de ${name} guardado y activado.`);
-        }
-
-        function deleteProfile(id) {
-            profiles = profiles.filter(p => p.id !== id);
-            localStorage.setItem('worten_team_profiles', JSON.stringify(profiles));
-            if (activeProfileId === id) {
-                activeProfileId = profiles[0].id;
-                localStorage.setItem('worten_active_profile', activeProfileId);
-            }
-            renderEmployeeSelector();
-            renderProfilesListInModal();
-            refreshSavedWeeksDropdown();
-            showToast('Perfil eliminado.');
+        function saveDriveUrl() {
+            const url = document.getElementById('drive-folder-url').value.trim() || DEFAULT_DRIVE_URL;
+            localStorage.setItem('worten_drive_folder_url', url);
+            document.getElementById('open-drive-link').href = url;
+            document.getElementById('header-drive-btn').href = url;
+            showToast('Enlace de carpeta de Google Drive guardado.');
+            closeDriveConfigModal();
         }
 
         // Sistema de notificaciones Toast
@@ -1319,7 +1155,10 @@
         // Inicialización al cargar la página
         window.addEventListener('DOMContentLoaded', () => {
             renderIcons();
-            loadProfiles();
+
+            const activeDriveUrl = localStorage.getItem('worten_drive_folder_url') || DEFAULT_DRIVE_URL;
+            document.getElementById('header-drive-btn').href = activeDriveUrl;
+            document.getElementById('open-drive-link').href = activeDriveUrl;
 
             handleSingleShiftTypeChange();
             renderRegisteredDays();
@@ -1336,4 +1175,3 @@
     </script>
 </body>
 </html>
-```
