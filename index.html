@@ -424,40 +424,35 @@
         </div>
     </div>
 
-    <!-- Plantilla Oculta para Generación de PDF -->
-    <div class="hidden">
-        <div id="pdf-template" class="p-8 bg-white text-gray-900" style="width: 800px;">
-            <!-- Cabecera PDF -->
-            <div style="background-color: #E30613; color: white; padding: 26px 32px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <!-- Contenedor fuera de pantalla (renderizable por html2canvas para evitar PDF en blanco) -->
+    <div id="pdf-export-wrapper" style="position: fixed; left: -10000px; top: 0; width: 794px; background: #FFFFFF; z-index: -1;">
+        <div id="pdf-template" style="padding: 36px; background-color: #FFFFFF; color: #111827; font-family: 'Inter', Arial, sans-serif; width: 794px; box-sizing: border-box;">
+            <!-- Cabecera Corporativa Worten -->
+            <div style="background-color: #E30613; color: #FFFFFF; padding: 24px 28px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
-                    <div style="background: white; color: #E30613; font-weight: 900; font-size: 22px; padding: 4px 14px; border-radius: 10px; display: inline-block; letter-spacing: -0.5px;">
+                    <div style="background-color: #FFFFFF; color: #E30613; font-weight: 900; font-size: 20px; padding: 4px 12px; border-radius: 8px; display: inline-block; letter-spacing: -0.5px;">
                         worten
                     </div>
-                    <h1 style="font-size: 19px; font-weight: 800; margin-top: 12px; letter-spacing: 0.4px;">CUADRANTE HORARIO SEMANAL</h1>
-                    <p style="font-size: 13px; margin-top: 4px; opacity: 0.95;">
-                        Usuario: <strong id="pdf-employee-name" style="font-size: 15px; text-transform: uppercase;">DAVID</strong>
+                    <h1 style="font-size: 20px; font-weight: 800; margin: 12px 0 4px 0; letter-spacing: 0.5px;">HORARIOS DE TRABAJO</h1>
+                    <p style="font-size: 14px; margin: 0; font-weight: 600;">
+                        USUARIO: <span id="pdf-employee-name" style="font-weight: 900; text-transform: uppercase;">DAVID</span>
                     </p>
                 </div>
                 <div style="text-align: right;">
-                    <p style="font-size: 11px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px;">Semana Comprendida</p>
-                    <p id="pdf-period" style="font-size: 15px; font-weight: 700; margin-top: 3px;">Del 30 de Noviembre al 6 de Diciembre de 2026</p>
-                    <div style="background: #FFFFFF; color: #E30613; font-weight: 800; font-size: 13px; padding: 5px 14px; border-radius: 20px; display: inline-block; margin-top: 8px;">
-                        <span id="pdf-total-hours">Total Semana: 40h 00m</span>
-                    </div>
+                    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 4px 0; opacity: 0.9;">Período Semanal</p>
+                    <p id="pdf-period" style="font-size: 14px; font-weight: 700; margin: 0;">Del 30 de Noviembre al 6 de Diciembre de 2026</p>
                 </div>
             </div>
 
-            <!-- Tabla de Horarios PDF -->
-            <div style="margin-top: 24px; border: 1px solid #E5E7EB; border-radius: 16px; overflow: hidden;">
+            <!-- Tabla de 4 Columnas solicitadas -->
+            <div style="margin-top: 24px; border: 1px solid #D1D5DB; border-radius: 12px; overflow: hidden;">
                 <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
                     <thead>
-                        <tr style="background-color: #F9FAFB; border-bottom: 2px solid #E30613; color: #374151;">
-                            <th style="padding: 14px 16px; font-weight: 800;">DÍA</th>
-                            <th style="padding: 14px 16px; font-weight: 800;">TIPO DE JORNADA</th>
-                            <th style="padding: 14px 16px; font-weight: 800;">TURNO 1</th>
-                            <th style="padding: 14px 16px; font-weight: 800;">TURNO 2</th>
-                            <th style="padding: 14px 16px; font-weight: 800; text-align: right;">HORAS DÍA</th>
-                            <th style="padding: 14px 16px; font-weight: 800; text-align: right;">ACUMULADO</th>
+                        <tr style="background-color: #F3F4F6; border-bottom: 2px solid #E30613; color: #111827;">
+                            <th style="padding: 13px 16px; font-weight: 800; width: 20%;">DÍA DE LA SEMANA</th>
+                            <th style="padding: 13px 16px; font-weight: 800; width: 22%;">TIPO DE JORNADA</th>
+                            <th style="padding: 13px 16px; font-weight: 800; width: 38%;">HORARIO DEL DÍA</th>
+                            <th style="padding: 13px 16px; font-weight: 800; width: 20%; text-align: right;">HORAS DEL DÍA</th>
                         </tr>
                     </thead>
                     <tbody id="pdf-table-body">
@@ -465,11 +460,11 @@
                     </tbody>
                     <tfoot>
                         <tr style="background-color: #FFF1F2; border-top: 2px solid #E30613;">
-                            <td colspan="4" style="padding: 14px 16px; font-weight: 800; color: #111827; text-transform: uppercase; font-size: 12px;">
-                                Cómputo Total de la Semana
+                            <td colspan="3" style="padding: 15px 16px; font-weight: 800; color: #111827; text-transform: uppercase; font-size: 13px;">
+                                Cómputo Total de las Horas de la Semana
                             </td>
-                            <td colspan="2" id="pdf-footer-total" style="padding: 14px 16px; font-weight: 900; font-size: 15px; text-align: right; color: #E30613;">
-                                40h 00m
+                            <td id="pdf-footer-total" style="padding: 15px 16px; font-weight: 900; font-size: 16px; text-align: right; color: #E30613;">
+                                0h 00m
                             </td>
                         </tr>
                     </tfoot>
@@ -477,8 +472,8 @@
             </div>
 
             <!-- Pie de página PDF -->
-            <div style="margin-top: 22px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 12px;">
-                <span>Control de Horarios • Worten</span>
+            <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 10px;">
+                <span>Portal de Gestión de Horarios • Worten</span>
                 <span id="pdf-generated-date"></span>
             </div>
         </div>
@@ -1044,10 +1039,10 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast(`Archivo "${fileName}" guardado y listo para subir a la carpeta de ${data.employeeName}.`);
+            showToast(`Archivo "${fileName}" descargado. Guárdalo en la carpeta de Drive de ${data.employeeName}.`);
         }
 
-        // Exportar PDF con colores corporativos Worten (Rojo y Blanco)
+        // Exportar PDF con colores corporativos Worten (Rojo y Blanco) sin hoja en blanco
         function exportToPDF() {
             const data = gatherFormData();
             if (!data) return;
@@ -1059,45 +1054,44 @@
 
             const fullPeriodLabel = `Del ${data.startDay} de ${data.startMonth} al ${data.endDay} de ${data.endMonth} de ${data.year}`;
 
-            // Rellenar plantilla oculta
+            // Rellenar encabezado y pie de la plantilla PDF
             document.getElementById('pdf-employee-name').textContent = data.employeeName.toUpperCase();
             document.getElementById('pdf-period').textContent = fullPeriodLabel;
-            document.getElementById('pdf-total-hours').textContent = `Total Semana: ${data.totalHours}`;
             document.getElementById('pdf-footer-total').textContent = data.totalHours;
             document.getElementById('pdf-generated-date').textContent = `Generado el ${new Date().toLocaleDateString('es-ES')}`;
 
             const tbody = document.getElementById('pdf-table-body');
             tbody.innerHTML = '';
 
-            let runningMins = 0;
-
             data.days.forEach((d, idx) => {
-                runningMins += (d.minutes || 0);
-                const accumulatedLabel = formatMinutes(runningMins);
                 const bg = idx % 2 === 0 ? '#FFFFFF' : '#F9FAFB';
-                let tipoBadge = '';
-                let t1Text = '—';
-                let t2Text = '—';
+                let tipoText = '';
+                let horarioText = '';
+                let horasText = d.subtotal;
 
                 if (d.shiftType === 'libre') {
-                    tipoBadge = `<span style="background:#DCFCE7; color:#166534; padding:3px 10px; border-radius:12px; font-weight:700; font-size:11px;">DÍA LIBRE</span>`;
+                    tipoText = `<span style="background-color:#DCFCE7; color:#166534; padding:4px 10px; border-radius:10px; font-weight:700; font-size:11px; display:inline-block;">Día Libre</span>`;
+                    horarioText = `<span style="color:#6B7280; font-style:italic;">Descanso semanal</span>`;
+                    horasText = '0h 00m';
                 } else if (d.shiftType === 'normal') {
-                    tipoBadge = `<span style="background:#FEE2E2; color:#E30613; padding:3px 10px; border-radius:12px; font-weight:700; font-size:11px;">JORNADA NORMAL</span>`;
-                    t1Text = `${d.start1} - ${d.end1}`;
+                    tipoText = `<span style="background-color:#FEE2E2; color:#E30613; padding:4px 10px; border-radius:10px; font-weight:700; font-size:11px; display:inline-block;">Jornada Normal</span>`;
+                    horarioText = `<strong style="color:#111827;">${d.start1} a ${d.end1}</strong>`;
                 } else if (d.shiftType === 'partido') {
-                    tipoBadge = `<span style="background:#1F2937; color:#FFFFFF; padding:3px 10px; border-radius:12px; font-weight:700; font-size:11px;">TURNO PARTIDO</span>`;
-                    t1Text = `${d.start1} - ${d.end1}`;
-                    t2Text = `${d.start2} - ${d.end2}`;
+                    tipoText = `<span style="background-color:#1F2937; color:#FFFFFF; padding:4px 10px; border-radius:10px; font-weight:700; font-size:11px; display:inline-block;">Turno Partido</span>`;
+                    horarioText = `
+                        <div style="line-height: 1.5; color:#111827;">
+                            <div><strong>Turno 1:</strong> ${d.start1} a ${d.end1}</div>
+                            <div><strong>Turno 2:</strong> ${d.start2} a ${d.end2}</div>
+                        </div>
+                    `;
                 }
 
                 tbody.innerHTML += `
                     <tr style="background-color: ${bg}; border-bottom: 1px solid #E5E7EB;">
-                        <td style="padding: 12px 16px; font-weight: 700; color: #111827;">${d.dayName}</td>
-                        <td style="padding: 12px 16px;">${tipoBadge}</td>
-                        <td style="padding: 12px 16px; font-weight: 600; color: #374151;">${t1Text}</td>
-                        <td style="padding: 12px 16px; font-weight: 600; color: #374151;">${t2Text}</td>
-                        <td style="padding: 12px 16px; font-weight: 800; text-align: right; color: #E30613;">${d.subtotal}</td>
-                        <td style="padding: 12px 16px; font-weight: 700; text-align: right; color: #374151;">${accumulatedLabel}</td>
+                        <td style="padding: 13px 16px; font-weight: 700; color: #111827;">${d.dayName}</td>
+                        <td style="padding: 13px 16px;">${tipoText}</td>
+                        <td style="padding: 13px 16px;">${horarioText}</td>
+                        <td style="padding: 13px 16px; font-weight: 800; text-align: right; color: #E30613;">${horasText}</td>
                     </tr>
                 `;
             });
@@ -1105,16 +1099,22 @@
             const element = document.getElementById('pdf-template');
             const pdfFileName = buildStandardFileName(data, 'pdf');
             const opt = {
-                margin: 0.4,
+                margin: [0.35, 0.35, 0.35, 0.35],
                 filename: pdfFileName,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#FFFFFF',
+                    scrollX: 0,
+                    scrollY: 0
+                },
                 jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
             };
 
             showToast('Generando documento PDF...');
             html2pdf().set(opt).from(element).save().then(() => {
-                showToast(`PDF "${pdfFileName}" descargado.`);
+                showToast(`PDF "${pdfFileName}" descargado correctamente.`);
             });
         }
 
